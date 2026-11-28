@@ -580,8 +580,16 @@ namespace ACE.Server.WorldObjects
         {
             var playerSkill = GetCreatureSkill(skill);
 
-            if (playerSkill.AdvancementClass < SkillAdvancementClass.Trained || playerSkill.IsMaxRank)
+            if (playerSkill.AdvancementClass < SkillAdvancementClass.Trained)
                 return;
+
+            if (playerSkill.IsMaxRank)
+            {
+                // previously returned silently; emote-driven awards (e.g. Tusker Island wish statues) gave no feedback
+                if (alertPlayer)
+                    Session.Network.EnqueueSend(new GameMessageSystemChat($"Your {playerSkill.Skill.ToSentence()} skill is already at its maximum and cannot gain any more experience.", ChatMessageType.Broadcast));
+                return;
+            }
 
             if (playerSkill.IsSecondary)
                 return;
