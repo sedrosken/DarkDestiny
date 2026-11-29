@@ -17,8 +17,10 @@ namespace ACE.Server.WorldObjects
 {
     /// <summary>
     /// Dark Destiny: Spell Imprinting
-    ///  1. Infused Quill + Level VII scroll -> Spell Imprint (school must be specialized, Level VIII debuff check = 425 base)
-    ///  2. Spell Imprint + loot-generated item -> spell added to item (Level VII debuff check = 325 base)
+    ///  1. Infused Quill + Level VI / VII scroll -> Spell Imprint (school must be specialized)
+    ///       VII: Level VIII debuff check = 425 base,  VI: Level VII debuff check = 325 base
+    ///  2. Spell Imprint + loot-generated item -> spell added to item
+    ///       VII: Level VII debuff check = 325 base,   VI: Level VI debuff check = 275 base
     /// Called from Player.HandleActionUseWithTarget before recipe / built-in spell handling.
     /// </summary>
     public static class SpellImprinting
@@ -29,8 +31,14 @@ namespace ACE.Server.WorldObjects
 
         public const uint ImprintWcid = 9871116; // Spell Imprint weenie
 
-        public const int CreateBaseSkill = 425; // Level VIII debuff
-        public const int ApplyBaseSkill  = 325; // Level VII debuff
+        // spell level -> (create base, apply base). Each step is one debuff level above the scroll's own level.
+        private static readonly Dictionary<int, (int create, int apply)> BaseSkills = new Dictionary<int, (int create, int apply)>
+        {
+            { 6, (325, 275) }, // create = Level VII debuff, apply = Level VI debuff
+            { 7, (425, 325) }, // create = Level VIII debuff, apply = Level VII debuff
+        };
+
+        public static bool IsImprintableLevel(int level) => BaseSkills.ContainsKey(level);
 
         // Success % curve, skill points above base -> chance
         private static readonly (int diff, double chance)[] Curve =
@@ -142,9 +150,10 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            if (GetSpellLevel(spell) != 7)
+            var level = GetSpellLevel(spell);
+            if (!IsImprintableLevel(level))
             {
-                Msg(player, "Only Level VII scrolls can be imprinted.");
+                Msg(player, "Only Level VI and VII scrolls can be imprinted.");
                 return;
             }
 
@@ -162,7 +171,7 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            var chance = GetChance((int)skill.Current, CreateBaseSkill);
+            var chance = GetChance((int)skill.Current, BaseSkills[level].create);
             var success = ThreadSafeRandom.Next(0.0f, 1.0f) < chance;
 
             // both materials are used up either way
@@ -295,8 +304,12 @@ namespace ACE.Server.WorldObjects
                 }
             }
 
+            // imprints made before Level VI support, or from an unmapped level, fall back to the Level VII check
+            var level = GetSpellLevel(spell);
+            var applyBase = BaseSkills.TryGetValue(level, out var bases) ? bases.apply : BaseSkills[7].apply;
+
             var skill = player.GetCreatureSkill(school);
-            var chance = GetChance((int)(skill?.Current ?? 0), ApplyBaseSkill);
+            var chance = GetChance((int)(skill?.Current ?? 0), applyBase);
             var success = ThreadSafeRandom.Next(0.0f, 1.0f) < chance;
 
             if (!player.TryConsumeFromInventoryWithNetworking(imprint, 1))
