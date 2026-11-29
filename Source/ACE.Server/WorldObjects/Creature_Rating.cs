@@ -214,6 +214,28 @@ namespace ACE.Server.WorldObjects
             return 0;
         }
 
+        /// <summary>
+        /// CUSTOM: Dirty Fighting rating riders.
+        /// Piggybacks on the existing DF debuff enchantments (same 20s duration, no new spells / dat entries).
+        /// Returns 10 if the specialized debuff is on this creature, 5 if only the trained debuff is, else 0.
+        /// </summary>
+        public int GetDirtyFightingRatingPenalty(SpellId trainedSpell, SpellId specializedSpell)
+        {
+            if (EnchantmentManager.HasSpell((uint)specializedSpell))
+                return 10;
+
+            if (EnchantmentManager.HasSpell((uint)trainedSpell))
+                return 5;
+
+            return 0;
+        }
+
+        // High attack (Blinding Blow / Blinding Assault): -5 / -10 damage rating and crit damage rating
+        public int GetDirtyFightingHighPenalty() => GetDirtyFightingRatingPenalty(SpellId.DF_Trained_AttackDebuff, SpellId.DF_Specialized_AttackDebuff);
+
+        // Low attack (Unbalancing Blow / Unbalancing Assault): -5 / -10 damage resist rating and crit damage resist rating
+        public int GetDirtyFightingLowPenalty() => GetDirtyFightingRatingPenalty(SpellId.DF_Trained_DefenseDebuff, SpellId.DF_Specialized_DefenseDebuff);
+
         public int GetDamageRating()
         {
             // get from base properties (monsters)?
@@ -239,7 +261,7 @@ namespace ACE.Server.WorldObjects
             }
 
             // heritage / weapon type bonus factored in elsewhere?
-            return damageRating + equipment + enchantments - weaknessRating + augBonus + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.Damage);
+            return damageRating + equipment + enchantments - weaknessRating + augBonus + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.Damage) - GetDirtyFightingHighPenalty();
         }
 
         public int GetDamageResistRating(CombatType? combatType = null, bool directDamage = true)
@@ -269,7 +291,7 @@ namespace ACE.Server.WorldObjects
                 specBonus = GetSpecDefenseBonus(combatType);
             }
 
-            return damageResistRating + equipment + enchantments - netherDotDamageRating + augBonus + lumAugBonus + specBonus + GetPetRatingBonus(Pet.PetRatingType.DamageReduction) + GetArmorTypeBonus(ArmorTypeBonus.DamageReduction);
+            return damageResistRating + equipment + enchantments - netherDotDamageRating + augBonus + lumAugBonus + specBonus + GetPetRatingBonus(Pet.PetRatingType.DamageReduction) + GetArmorTypeBonus(ArmorTypeBonus.DamageReduction) - GetDirtyFightingLowPenalty();
         }
 
         public float GetDamageResistRatingMod(CombatType? combatType = null, bool directDamage = true)
@@ -354,7 +376,7 @@ namespace ACE.Server.WorldObjects
                 lumAugBonus = player.LumAugCritDamageRating;
             }
 
-            return critDamageRating + equipment + enchantments + augBonus + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.CritDamage);
+            return critDamageRating + equipment + enchantments + augBonus + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.CritDamage) - GetDirtyFightingHighPenalty();
         }
 
         public int GetCritResistRating()
@@ -391,7 +413,7 @@ namespace ACE.Server.WorldObjects
             if (this is Player player)
                 lumAugBonus = player.LumAugCritReductionRating;
 
-            return critDamageResistRating + equipment + enchantments + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.CritDamageReduction) + GetArmorTypeBonus(ArmorTypeBonus.CritDamageReduction);
+            return critDamageResistRating + equipment + enchantments + lumAugBonus + GetPetRatingBonus(Pet.PetRatingType.CritDamageReduction) + GetArmorTypeBonus(ArmorTypeBonus.CritDamageReduction) - GetDirtyFightingLowPenalty();
         }
 
         public int GetHealingBoostRating()
