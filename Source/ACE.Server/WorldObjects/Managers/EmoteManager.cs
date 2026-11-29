@@ -1409,7 +1409,19 @@ namespace ACE.Server.WorldObjects.Managers
                 case EmoteType.TeachSpell:
 
                     if (player != null)
-                        player.LearnSpellWithNetworking((uint)emote.SpellId, false);
+                    {
+                        var teachSpellId = (uint)emote.SpellId;
+                        var alreadyKnown = player.SpellIsKnown(teachSpellId);
+
+                        player.LearnSpellWithNetworking(teachSpellId, false);
+
+                        // CUSTOM: also put a green (Advancement) line in the chat box when an emote teaches a new spell
+                        if (!alreadyKnown && player.SpellIsKnown(teachSpellId))
+                        {
+                            if (DatManager.PortalDat.SpellTable.Spells.TryGetValue(teachSpellId, out var taughtSpell))
+                                player.Session?.Network.EnqueueSend(new GameMessageSystemChat($"You learn the {taughtSpell.Name} spell.", ChatMessageType.Advancement));
+                        }
+                    }
                     break;
 
                 case EmoteType.TeleportSelf:
@@ -1786,6 +1798,24 @@ namespace ACE.Server.WorldObjects.Managers
                 return;
             }
 
+            // an emote set with no actions (or a bad index) used to throw out of ElementAt, and on a physics-tick
+            // thread (e.g. OnDeath from a spell projectile) that aborts the whole process
+            if (emoteSet.PropertiesEmoteAction == null || emoteIdx < 0 || emoteIdx >= emoteSet.PropertiesEmoteAction.Count)
+            {
+                if (emoteIdx == 0)
+                    log.Warn($"[EMOTE] {WorldObject?.Name} 0x{WorldObject?.Guid}:{WorldObject?.WeenieClassId} emote set has no actions, skipped: {(EmoteCategory)emoteSet.Category} quest='{emoteSet.Quest}'");
+
+                Nested--;
+
+                if (Nested <= 0)
+                {
+                    Nested = 0;
+                    IsBusy = false;
+                }
+
+                return;
+            }
+
             IsBusy = true;
 
             var emote = emoteSet.PropertiesEmoteAction.ElementAt(emoteIdx);
@@ -2011,6 +2041,9 @@ namespace ACE.Server.WorldObjects.Managers
         {
             var vendorSet = GetEmoteSet(EmoteCategory.Vendor, null, vendorType);
             var heartbeatSet = GetEmoteSet(EmoteCategory.Vendor, null, VendorType.Heartbeat);
+
+            // TEMP diagnostic: why does a vendor not speak? null = no set rolled/found, busy = dropped by the busy gate
+            log.Info($"[VENDOR EMOTE] {WorldObject.Name} ({WorldObject.WeenieClassId}) {vendorType}: set={(vendorSet == null ? "null" : $"found/{vendorSet.PropertiesEmoteAction.Count} action(s)")} busy={IsBusy} nested={Nested} target={target?.Name ?? "null"}");
 
             ExecuteEmoteSet(vendorSet, target);
             ExecuteEmoteSet(heartbeatSet, target, true);

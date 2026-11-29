@@ -1267,10 +1267,20 @@ namespace ACE.Server.WorldObjects
                     animLength += Physics.Animation.MotionTable.GetAnimationLength(MotionTableId, stance, motionCommand, speed);
             }
 
+            // DIAG: capture who built this chain, to find what queues a second windup
+            var diagBuiltFrom = checkCasting && Player.LogStrandedAnimations ? Environment.StackTrace : null;
+
             actionChain.AddAction(this, () =>
             {
                 if (checkCasting && this is Player player && player.MagicState != null && !player.MagicState.IsCasting)
                     return;
+
+                if (diagBuiltFrom != null && this is Player diagPlayer)
+                {
+                    var pending = diagPlayer.PhysicsObj?.PartArray?.MotionTableManager?.PendingAnimations;
+                    if (pending != null && pending.Any(a => motionCommands.Contains((MotionCommand)a.Motion)))
+                        log.Warn($"[CAST DIAG] {Name} cast #{diagPlayer.MagicState?.CastNum} windup applied while one is already pending: {diagPlayer.DescribeAnimQueue()} Seq={diagPlayer.DescribeSequence()}\nchain built from:\n{diagBuiltFrom}");
+                }
 
                 CurrentMotionState = motion;
                 EnqueueBroadcastMotion(motion, null, false);
