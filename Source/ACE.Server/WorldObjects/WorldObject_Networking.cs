@@ -1268,7 +1268,7 @@ namespace ACE.Server.WorldObjects
             }
 
             // DIAG: capture who built this chain, to find what queues a second windup
-            var diagBuiltFrom = checkCasting && Player.LogStrandedAnimations ? Environment.StackTrace : null;
+            var diagBuiltFrom = checkCasting && Player.LogStrandedAnimations ? System.Environment.StackTrace : null;
 
             actionChain.AddAction(this, () =>
             {

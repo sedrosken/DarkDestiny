@@ -222,10 +222,10 @@ namespace ACE.Server.WorldObjects
         public int GetDirtyFightingRatingPenalty(SpellId trainedSpell, SpellId specializedSpell)
         {
             if (EnchantmentManager.HasSpell((uint)specializedSpell))
-                return 10;
+                return 15;
 
             if (EnchantmentManager.HasSpell((uint)trainedSpell))
-                return 5;
+                return 7;
 
             return 0;
         }
