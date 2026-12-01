@@ -237,6 +237,13 @@ namespace ACE.Server.WorldObjects
                         return target.ItemType == ItemType.Caster;
                     return IsArmorClothJewelry(target) || target.ItemType == ItemType.Caster;
                 case MagicSchool.ItemEnchantment:
+                    if (target.ItemType == ItemType.Clothing)
+                    {
+                        // Impenetrability adds flat AL -> any clothing. Banes scale base AL -> clothing with an armor level only.
+                        if (spell.Category == SpellCategory.ArmorValueRaising || spell.Category == SpellCategory.ArmorValueRaisingRare)
+                            return true;
+                        return target.HasArmorLevel();
+                    }
                     return target.ItemType == ItemType.Armor || IsWeapon(target);
             }
             return false;
