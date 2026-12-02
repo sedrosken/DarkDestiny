@@ -47,21 +47,15 @@ namespace ACE.Server.Entity
         public SpellCategory Category { get => _spellBase.Category; }
 
         /// <summary>
-        /// bit flags for the spell, with server-side overrides
+        /// bit flags for the spell
         /// </summary>
-        public SpellFlags Flags
-        {
-            get
-            {
-                var flags = (SpellFlags)_spellBase.Bitfield;
+        public SpellFlags Flags { get => (SpellFlags)_spellBase.Bitfield; }
 
-                // Dark Destiny: Drain Stamina Other I-VIII (SpellLevelProgression.DrainStamina, starts at 1249) are not resistable
-                if (SpellLevelProgression.DrainStamina.Contains((SpellId)Id))
-                    flags &= ~SpellFlags.Resistable;
-
-                return flags;
-            }
-        }
+        /// <summary>
+        /// Dark Destiny: Drain Stamina Other I-VIII (SpellLevelProgression.DrainStamina, starts at 1249) can't be resisted
+        /// when cast on strike (see WorldObject.TryProcItem). Hand-cast and monster-cast versions resist normally.
+        /// </summary>
+        public bool IsUnresistableOnProc => SpellLevelProgression.DrainStamina.Contains((SpellId)Id);
 
         /// <summary>
         /// The base mana cost required for casting the spell

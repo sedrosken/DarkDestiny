@@ -3,7 +3,7 @@
     "0x2000001": {
       "CloObjectEffects": [
         {
-          "Index": "0x0000000C",
+          "Index": "0x0000000B",
           "ModelId": "0x01004D96",
           "CloTextureEffects": []
         }
@@ -12,7 +12,7 @@
     "0x200004E": {
       "CloObjectEffects": [
         {
-          "Index": "0x0000000C",
+          "Index": "0x0000000B",
           "ModelId": "0x01004D96",
           "CloTextureEffects": []
         }

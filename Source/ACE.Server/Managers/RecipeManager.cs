@@ -1405,6 +1405,10 @@ namespace ACE.Server.Managers
             // 
             var sourceName = Regex.Replace(tool.NameWithMaterial, @" \(\d+\)$", "");
 
+            // custom foolproofs have a material type set; use the plain name so it reads "Foolproof Turquoise"
+            if (tool.WeenieClassId >= 6502600 && tool.WeenieClassId <= 6502602)
+                sourceName = tool.Name;
+
             var msg = $"{player.Name} {(success ? "successfully applies" : "fails to apply")} the {sourceName} (workmanship {(tool.Workmanship ?? 0):#.00}) to the {target.NameWithMaterial}{((target.Inscription != null && target.ScribeName != null) ? $" inscribed by {target.ScribeName}" : "")}.{(!success ? " The target is destroyed." : "")}";
 
             // send local broadcast
@@ -2465,6 +2469,11 @@ namespace ACE.Server.Managers
             WeenieClassName.W_MATERIALACE36634FOOLPROOFPERIDOT,
             WeenieClassName.W_MATERIALACE36635FOOLPROOFYELLOWTOPAZ,
             WeenieClassName.W_MATERIALACE36636FOOLPROOFZIRCON,
+
+            // custom foolproof (not in the WeenieClassName enum, so cast the WCIDs)
+            (WeenieClassName)6502600, // Foolproof Turquoise
+            (WeenieClassName)6502601, // Foolproof Obsidian
+            (WeenieClassName)6502602, // Foolproof Green Jade
         };
     }
 

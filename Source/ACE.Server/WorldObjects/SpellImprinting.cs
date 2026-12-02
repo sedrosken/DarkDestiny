@@ -21,6 +21,8 @@ namespace ACE.Server.WorldObjects
     ///       VII: Level VIII debuff check = 425 base,  VI: Level VII debuff check = 325 base
     ///  2. Spell Imprint + loot-generated item -> spell added to item
     ///       VII: Level VII debuff check = 325 base,   VI: Level VI debuff check = 275 base
+    ///     An item already carrying an imprint gets it overwritten: the old imprint is removed and whatever it
+    ///     displaced is restored (journalled in SpellImprintReplaced / SpellImprintFlags). On failure the old imprint stays.
     /// Called from Player.HandleActionUseWithTarget before recipe / built-in spell handling.
     /// </summary>
     public static class SpellImprinting
@@ -270,10 +272,24 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            if (target.GetProperty(PropertyInt.SpellImprinted) != null)
+            // an existing imprint gets overwritten (see the journal section below)
+            var prev = GetPreviousImprint(target);
+            if (prev != null && prev.SpellId == spell.Id)
             {
-                Msg(player, $"The {target.NameWithMaterial} already carries an imprint.");
+                Msg(player, $"The {target.NameWithMaterial} already carries an imprint of {spell.Name}.");
                 return;
+            }
+
+            // no downgrading: a weaker or equal spell of the same category can't overwrite the current imprint
+            if (prev != null)
+            {
+                var prevSpell = new Spell(prev.SpellId);
+                if (!prevSpell.NotFound && prevSpell.Category == spell.Category && prevSpell.Power >= spell.Power)
+                {
+                    var relation = prevSpell.Power > spell.Power ? "stronger than" : "equivalent to";
+                    Msg(player, $"The {target.NameWithMaterial} carries an imprint of {prevSpell.Name}, which is {relation} {spell.Name}.");
+                    return;
+                }
             }
 
             var school = spell.School;
@@ -289,6 +305,10 @@ namespace ACE.Server.WorldObjects
             var castable = target.ItemType == ItemType.Caster && (school == MagicSchool.WarMagic || school == MagicSchool.LifeMagic
                 || (school == MagicSchool.CreatureEnchantment && spell.IsHarmful));
 
+            // take the old imprint off the spell list (reversible) so validation sees the item without it
+            if (prev != null)
+                LiftPrevious(target, prev);
+
             SpellTransferScroll.InjectSpellData data = default;
             if (!castable)
             {
@@ -296,6 +316,9 @@ namespace ACE.Server.WorldObjects
                 data = SpellTransferScroll.InjectSpell(target, (SpellId)spell.Id, true, true, true);
                 if (data.Result != SpellTransferScroll.InjectSpellResult.ReadyToProceed)
                 {
+                    if (prev != null)
+                        RestorePrevious(target, prev);
+
                     switch (data.Result)
                     {
                         case SpellTransferScroll.InjectSpellResult.TargetAlreadyContainsSpell:
@@ -319,26 +342,174 @@ namespace ACE.Server.WorldObjects
             var chance = GetChance((int)(skill?.Current ?? 0), applyBase);
             var success = ThreadSafeRandom.Next(0.0f, 1.0f) < chance;
 
+            // any failure from here leaves the old imprint exactly as it was
             if (!player.TryConsumeFromInventoryWithNetworking(imprint, 1))
+            {
+                if (prev != null)
+                    RestorePrevious(target, prev);
                 return;
+            }
 
             if (!success)
             {
+                if (prev != null)
+                    RestorePrevious(target, prev);
                 Msg(player, $"You fail to apply the imprint of {spell.Name}. The imprint is destroyed. ({chance * 100:0}% chance)");
                 return;
             }
 
-            if (castable)
-                ApplyCastable(target, spell);
-            else
-                SpellTransferScroll.ContinueInjectSpell(data);
+            // success: finish removing the old imprint, then write the new one
+            if (prev != null)
+                CommitPrevious(target, prev);
 
+            int replaced;
+            var flags = 0;
+            if (castable)
+            {
+                replaced = (int)(target.SpellDID ?? 0); // the caster's castable spell before this imprint (0 = none)
+                ApplyCastable(target, spell);
+            }
+            else
+            {
+                replaced = (int)(data.SpellToReplace?.Id ?? 0); // weaker same-category spell this imprint displaces
+                if (replaced != 0 && ExtraSpellsContains(target, (uint)replaced))
+                    flags |= FlagReplacedWasExtra;
+                SpellTransferScroll.ContinueInjectSpell(data);
+            }
+
+            // journal
             target.SetProperty(PropertyInt.SpellImprinted, (int)spell.Id);
+            target.SetProperty(PropertyInt.SpellImprintReplaced, replaced);
+            target.SetProperty(PropertyInt.SpellImprintFlags, flags);
 
             player.EnqueueBroadcast(new GameMessageUpdateObject(target));
 
-            Msg(player, $"You successfully imprint {spell.Name} onto the {target.NameWithMaterial}. ({chance * 100:0}% chance)");
+            if (prev != null)
+                Msg(player, $"You successfully imprint {spell.Name} onto the {target.NameWithMaterial}, replacing {SpellName(prev.SpellId)}. ({chance * 100:0}% chance)");
+            else
+                Msg(player, $"You successfully imprint {spell.Name} onto the {target.NameWithMaterial}. ({chance * 100:0}% chance)");
         }
+
+        // ---------------- Overwrite journal ----------------
+        //  SpellImprinted        spell id of the current imprint
+        //  SpellImprintReplaced  what the imprint displaced: 0 = nothing, otherwise a spell id
+        //                          castable imprint -> the caster's previous castable SpellDID
+        //                          spellbook imprint -> the weaker same-category spell it replaced
+        //                        absent = imprinted before journalling existed (nothing to restore)
+        //  SpellImprintFlags     bit 1: the replaced spell was in ExtraSpellsList (a transferred spell, not a native one)
+
+        private const int FlagReplacedWasExtra = 1;
+
+        private class PreviousImprint
+        {
+            public uint SpellId;
+            public uint Replaced;     // 0 = nothing to restore
+            public int Flags;
+            public bool Castable;     // the imprint is the caster's castable SpellDID
+            public uint? LiftedSpellDID;
+        }
+
+        private static string SpellName(uint spellId)
+        {
+            var s = new Spell(spellId);
+            return s.NotFound ? $"spell {spellId}" : s.Name;
+        }
+
+        private static PreviousImprint GetPreviousImprint(WorldObject target)
+        {
+            var prevId = target.GetProperty(PropertyInt.SpellImprinted);
+            if (prevId == null || prevId <= 0)
+                return null;
+
+            return new PreviousImprint
+            {
+                SpellId = (uint)prevId.Value,
+                Replaced = (uint)Math.Max(0, target.GetProperty(PropertyInt.SpellImprintReplaced) ?? 0),
+                Flags = target.GetProperty(PropertyInt.SpellImprintFlags) ?? 0,
+                Castable = target.SpellDID == (uint)prevId.Value,
+            };
+        }
+
+        /// <summary>
+        /// Swaps only the spell list (old imprint out, displaced spell back in). Fully undone by RestorePrevious.
+        /// </summary>
+        private static void LiftPrevious(WorldObject target, PreviousImprint prev)
+        {
+            if (prev.Castable)
+            {
+                prev.LiftedSpellDID = target.SpellDID;
+                target.SpellDID = prev.Replaced != 0 ? prev.Replaced : (uint?)null;
+            }
+            else
+            {
+                target.Biota.TryRemoveKnownSpell((int)prev.SpellId, target.BiotaDatabaseLock);
+                if (prev.Replaced != 0)
+                    target.Biota.GetOrAddKnownSpell((int)prev.Replaced, target.BiotaDatabaseLock, out _);
+            }
+        }
+
+        private static void RestorePrevious(WorldObject target, PreviousImprint prev)
+        {
+            if (prev.Castable)
+                target.SpellDID = prev.LiftedSpellDID;
+            else
+            {
+                if (prev.Replaced != 0)
+                    target.Biota.TryRemoveKnownSpell((int)prev.Replaced, target.BiotaDatabaseLock);
+                target.Biota.GetOrAddKnownSpell((int)prev.SpellId, target.BiotaDatabaseLock, out _);
+            }
+        }
+
+        /// <summary>
+        /// After a successful roll: puts back the rest of what the old imprint changed.
+        /// Spellcraft / Arcane Lore / long desc are recalculated by the new imprint right after this.
+        /// </summary>
+        private static void CommitPrevious(WorldObject target, PreviousImprint prev)
+        {
+            if (prev.Castable)
+            {
+                if (prev.Replaced != 0)
+                {
+                    // original castable spell is back (SpellDID set by LiftPrevious), same setup loot generation uses
+                    var restored = new Spell(prev.Replaced);
+                    var castableMod = CasterSlotSpells.IsOrb(target) ? 5.0f : 2.5f;
+                    target.ItemManaCost = restored.NotFound ? (int?)null : (int)(restored.BaseMana * castableMod);
+                    target.ItemUseable = Usable.SourceWieldedTargetRemoteNeverWalk;
+                }
+                else
+                {
+                    // no castable spell before the imprint: back to the base weenie
+                    var weenie = DatabaseManager.World.GetCachedWeenie(target.WeenieClassId);
+                    target.ItemManaCost = null;
+                    target.ItemUseable = (Usable?)weenie?.GetProperty(PropertyInt.ItemUseable);
+                    target.CooldownId = weenie?.GetProperty(PropertyInt.SharedCooldown);
+                    target.CooldownDuration = weenie?.GetProperty(PropertyFloat.CooldownDuration);
+                }
+            }
+            else
+            {
+                var list = (target.ExtraSpellsList ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+                list.Remove(prev.SpellId.ToString());
+
+                if (prev.Replaced != 0)
+                {
+                    // replacing didn't add a slot, so the count stays; a transferred spell goes back on the list
+                    if ((prev.Flags & FlagReplacedWasExtra) != 0 && !list.Contains(prev.Replaced.ToString()))
+                        list.Add(prev.Replaced.ToString());
+                }
+                else
+                    target.ExtraSpellsCount = Math.Max(0, (target.ExtraSpellsCount ?? 0) - 1);
+
+                target.ExtraSpellsList = list.Count > 0 ? string.Join(",", list) : null;
+            }
+
+            target.RemoveProperty(PropertyInt.SpellImprinted);
+            target.RemoveProperty(PropertyInt.SpellImprintReplaced);
+            target.RemoveProperty(PropertyInt.SpellImprintFlags);
+        }
+
+        private static bool ExtraSpellsContains(WorldObject target, uint spellId) =>
+            target.ExtraSpellsList != null && target.ExtraSpellsList.Split(',').Contains(spellId.ToString());
 
         /// <summary>
         /// Makes the imprinted spell the caster's built-in castable spell, same setup loot generation uses.

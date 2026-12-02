@@ -1511,17 +1511,20 @@ namespace ACE.Server.WorldObjects
 
             var itemCaster = this is Creature ? null : this;
 
+            // Dark Destiny: some spells skip the resist check only when cast on strike (item spellcraft would never land them)
+            var tryResist = !spell.IsUnresistableOnProc;
+
             if (spell.NonComponentTargetType == ItemType.None)
-                attacker.TryCastSpell(spell, null, itemCaster, itemCaster, true, true);
+                attacker.TryCastSpell(spell, null, itemCaster, itemCaster, true, true, tryResist);
             else if (spell.NonComponentTargetType == ItemType.Vestements)
             {
                 // TODO: spell.NonComponentTargetType should probably always go through TryCastSpell_WithItemRedirects,
                 // however i don't feel like testing every possible known type of item procspell in the current db to ensure there are no regressions
                 // current test case: 33990 Composite Bow casting Tattercoat
-                attacker.TryCastSpell_WithRedirects(spell, target, itemCaster, itemCaster, true, true);
+                attacker.TryCastSpell_WithRedirects(spell, target, itemCaster, itemCaster, true, true, tryResist);
             }
             else
-                attacker.TryCastSpell(spell, target, itemCaster, itemCaster, true, true);
+                attacker.TryCastSpell(spell, target, itemCaster, itemCaster, true, true, tryResist);
         }
 
         private double NextInnateProcAttemptTime = 0;
