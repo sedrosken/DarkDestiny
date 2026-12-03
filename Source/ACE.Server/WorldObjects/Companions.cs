@@ -26,6 +26,9 @@ namespace ACE.Server.WorldObjects
     /// (survives logout + server restarts), does nothing useful, then vanishes and silently
     /// steals 1-2 random trade notes. Up to 20 per player.
     ///
+    /// Each companion gets a random outfit when acquired (saved with her, so she keeps it through
+    /// relogs/rewarps/gifting).
+    ///
     /// Hooked from Player.TryUseItem (NPC) and Player.PlayerEnterWorld (login respawn).
     /// State is saved to companions.json next to ace.server.exe (no DB changes).
     /// </summary>
@@ -38,6 +41,14 @@ namespace ACE.Server.WorldObjects
         public const int Price = 10;
         public const uint TokenWcid = 9871115;                               // Token of Companionship -- hand to the NPC for a free one
         public const int BlackjackWinsPerToken = 20;                         // dealer hands out a token every N winning hands
+
+        // ---- Outfits (player-made clothing, wcids 9871227-9871234) ----
+        private const uint ChainmailBra = 9871227, ChainmailBikini = 9871228, ClothBra = 9871229, LeatherBikini = 9871230,
+                           LeatherBra = 9871231, Fishnets = 9871232, Corset = 9871233, ThighHighs = 9871234;
+        private static readonly uint[] OutfitTops = { ChainmailBra, ClothBra, LeatherBra, Corset };
+        private static readonly uint[] OutfitBottoms = { ChainmailBikini, LeatherBikini };     // skipped with the Corset (it covers chest + abdomen)
+        private static readonly uint[] OutfitLegwear = { Fishnets, ThighHighs };               // same slots -- only one
+        private const double LegwearChance = 0.66;
 
         // all trade note denominations they can steal
         private static readonly uint[] TradeNoteWcids =
@@ -62,6 +73,9 @@ namespace ACE.Server.WorldObjects
             public uint Wcid { get; set; }
             public double ExpiresAt { get; set; }                 // unix seconds
             public double AcquiredAt { get; set; }                // unix seconds -- when the CURRENT owner got it (0 = old save)
+            public List<uint> Outfit { get; set; }                // clothing wcids she wears (null = old save, picked on next spawn)
+            public List<int> OutfitPalettes { get; set; }         // PaletteTemplate per piece, random from that piece's ClothingBase (null = roll on next spawn)
+            public List<double> OutfitShades { get; set; }        // Shade per piece (0-1)
             [System.Text.Json.Serialization.JsonIgnore]
             public Companion Live;
             [System.Text.Json.Serialization.JsonIgnore]
@@ -183,6 +197,7 @@ namespace ACE.Server.WorldObjects
                 Wcid = CompanionWcids[Random.Shared.Next(CompanionWcids.Length)],
                 ExpiresAt = Time.GetUnixTime() + LifetimeSeconds,
                 AcquiredAt = Time.GetUnixTime(),
+                Outfit = PickOutfit(),
             };
 
             lock (state) state.Entries.Add(entry);
@@ -482,10 +497,10 @@ namespace ACE.Server.WorldObjects
             var old = entry.Live;
             entry.Live = null;
 
-            new ActionChain(player, () => SpawnScorned(player, entry.Wcid, old)).EnqueueChain();
+            new ActionChain(player, () => SpawnScorned(player, entry.Wcid, old, entry)).EnqueueChain();
         }
 
-        private static void SpawnScorned(Player player, uint wcid, Companion old)
+        private static void SpawnScorned(Player player, uint wcid, Companion old, Entry outfit)
         {
             var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
             if (weenie == null)
@@ -521,25 +536,22 @@ namespace ACE.Server.WorldObjects
                 c.Location.LandblockId = new LandblockId(c.Location.GetCell());
             }
 
+            // Base palette + anything not copied above. Must run NOW, while she's still non-attackable (IsNPC):
+            // the ctor skipped it (no Location yet) and BeforeEnterWorld only does it for NPCs -> without this
+            // PaletteBase is never set and she (and any egg snapshot of her) renders in inverted colors.
+            c.GenerateNewFace();
+
             if (old != null && !old.IsDestroyed)
                 old.Destroy();
 
+            Dress(c, outfit);   // same clothes she had on
+
             c.Home = new Position(c.Location);
             c.Attackable = true;
-            // NPK = "default monster" status: Player.CheckPKStatusVsTarget only skips the PK-type match for NPK targets.
-            // PlayerKillerStatus.Creature (= Unprotected) made every player fail with "not the same type of player killer".
-            c.PlayerKillerStatus = PlayerKillerStatus.NPK;
+            c.PlayerKillerStatus = PlayerKillerStatus.Creature;
             c.Tolerance = Tolerance.Target;      // locked onto the dismisser -- won't go after bystanders
             c.NoCorpse = true;                   // no corpse / no loot
             c.TimeToRot = -1;
-
-            // The companion weenies are cosmetic follower templates, so they can carry flags/data
-            // that make a real monster unkillable. Admin /smite skips DamageEvent entirely, which is
-            // why an admin could kill her when the dismissing player couldn't.
-            c.Invincible = false;                // DamageEvent returns 0 damage for Invincible defenders
-            c.Ethereal = false;                  // missiles fly through ethereal objects
-            EnsureScornedBodyParts(c);           // no body table -> every melee/missile hit is "Evaded"
-
             c.SetMonsterState();                 // re-evaluate now that she's attackable + not a pet
 
             if (!c.EnterWorld())
@@ -558,39 +570,6 @@ namespace ACE.Server.WorldObjects
             cleanup.AddDelaySeconds(ScornedLifetimeSeconds);
             cleanup.AddAction(c, () => { if (!c.IsDestroyed && c.IsAlive) c.Destroy(); });
             cleanup.EnqueueChain();
-        }
-
-        /// <summary>
-        /// DamageEvent.GetBodyPart() rolls a body part for every melee/missile hit on a monster. If the
-        /// weenie has no body part table, the roll returns Undefined and the hit is flagged Evaded, so
-        /// the attacker can never land a blow. Monster_Melee.GetAttackPart() also needs a part with
-        /// DVal &gt; 0 for her own swings. If the weenie already has body parts, they are left alone.
-        /// </summary>
-        private static void EnsureScornedBodyParts(Creature c)
-        {
-            if (c.Biota.PropertiesBodyPart != null && c.Biota.PropertiesBodyPart.Count > 0)
-                return;
-
-            // one catch-all part, hittable from all 12 attack quadrants, no armor
-            c.Biota.PropertiesBodyPart = new Dictionary<CombatBodyPart, PropertiesBodyPart>
-            {
-                [CombatBodyPart.Chest] = new PropertiesBodyPart
-                {
-                    DType = DamageType.Bludgeon,
-                    DVal = 5,               // her slap -- tune freely
-                    DVar = 0.5f,
-                    BaseArmor = 0,
-                    BH = 2,
-                    HLF = 1.0f, MLF = 1.0f, LLF = 1.0f,
-                    HRF = 1.0f, MRF = 1.0f, LRF = 1.0f,
-                    HLB = 1.0f, MLB = 1.0f, LLB = 1.0f,
-                    HRB = 1.0f, MRB = 1.0f, LRB = 1.0f,
-                }
-            };
-
-            // GetBodyParts() normally reads a per-WCID cache built from the weenie (empty here);
-            // IsModified makes it build from this biota instead.
-            c.IsModified = true;
         }
 
         // =====================================================================
@@ -669,7 +648,7 @@ namespace ACE.Server.WorldObjects
         }
 
         // =====================================================================
-        // Spawn / steal
+        // Spawn / outfit / steal
         // =====================================================================
 
         private static void Spawn(Player player, Entry entry)
@@ -681,11 +660,104 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
+            if (entry.Outfit == null)   // companion from before outfits existed
+            {
+                entry.Outfit = PickOutfit();
+                Save();
+            }
+
             var c = new Companion(weenie, GuidManager.NewDynamicGuid());
+            if (Dress(c, entry))
+                Save();   // colors were just rolled
+
             if (c.Init(player))
                 entry.Live = c;
             else
                 c.Destroy();
+        }
+
+        /// <summary>One top (bra or corset), a bikini bottom unless it's the corset, and maybe fishnets/thigh-highs.</summary>
+        private static List<uint> PickOutfit()
+        {
+            var outfit = new List<uint>();
+
+            var top = OutfitTops[Random.Shared.Next(OutfitTops.Length)];
+            outfit.Add(top);
+
+            if (top != Corset)
+                outfit.Add(OutfitBottoms[Random.Shared.Next(OutfitBottoms.Length)]);
+
+            if (Random.Shared.NextDouble() < LegwearChance)
+                outfit.Add(OutfitLegwear[Random.Shared.Next(OutfitLegwear.Length)]);
+
+            return outfit;
+        }
+
+        /// <summary>
+        /// Creates + equips the outfit pieces on a creature before it enters the world. (Destroyed with her.)
+        /// Each piece gets a random color: a random PaletteTemplate from that piece's own ClothingBase + random Shade,
+        /// rolled once and saved on the entry. Returns true if colors were rolled (caller saves).
+        /// </summary>
+        private static bool Dress(Creature c, Entry e)
+        {
+            if (e?.Outfit == null)
+                return false;
+
+            var roll = e.OutfitPalettes == null || e.OutfitShades == null
+                || e.OutfitPalettes.Count != e.Outfit.Count || e.OutfitShades.Count != e.Outfit.Count;
+            if (roll)
+            {
+                e.OutfitPalettes = new List<int>();
+                e.OutfitShades = new List<double>();
+            }
+
+            for (var i = 0; i < e.Outfit.Count; i++)
+            {
+                var wo = ACE.Server.Factories.WorldObjectFactory.CreateNewWorldObject(e.Outfit[i]);
+                if (wo == null)
+                {
+                    log.Error($"Companions.Dress - clothing weenie {e.Outfit[i]} not found");
+                    if (roll) { e.OutfitPalettes.Add(0); e.OutfitShades.Add(0); }
+                    continue;
+                }
+
+                if (roll)
+                {
+                    e.OutfitPalettes.Add(RandomPalette(wo) ?? (wo.PaletteTemplate ?? 0));
+                    e.OutfitShades.Add(Random.Shared.NextDouble());
+                }
+
+                if (e.OutfitPalettes[i] > 0)
+                    wo.PaletteTemplate = e.OutfitPalettes[i];
+                wo.Shade = e.OutfitShades[i];
+
+                if (!c.TryEquipObject(wo, (EquipMask)(wo.ValidLocations ?? 0)))
+                    wo.Destroy();
+            }
+
+            return roll;
+        }
+
+        /// <summary>A random palette template key from the item's ClothingBase (null if it has none).</summary>
+        private static int? RandomPalette(WorldObject wo)
+        {
+            if (!wo.ClothingBase.HasValue)
+                return null;
+
+            try
+            {
+                var cb = ACE.DatLoader.DatManager.PortalDat.ReadFromDat<ACE.DatLoader.FileTypes.ClothingTable>((uint)wo.ClothingBase);
+                if (cb?.ClothingSubPalEffects == null || cb.ClothingSubPalEffects.Count == 0)
+                    return null;
+
+                var keys = cb.ClothingSubPalEffects.Keys.ToList();
+                return (int)keys[Random.Shared.Next(keys.Count)];
+            }
+            catch (Exception ex)
+            {
+                log.Error($"Companions.RandomPalette - ClothingBase 0x{wo.ClothingBase:X8}: {ex.Message}");
+                return null;
+            }
         }
 
         /// <summary>Silently takes 1 or 2 random trade notes (weighted by how many of each the player holds).</summary>
