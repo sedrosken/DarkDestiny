@@ -290,7 +290,7 @@ namespace ACE.Server.WorldObjects
 
                 var addedValue = (int)Math.Round((item.Value ?? 0) * valueFactor);
 
-                salvageBag.Value = Math.Min((salvageBag.Value ?? 0) + addedValue, 75000);
+                salvageBag.Value = (int)Math.Min((long)(salvageBag.Value ?? 0) + addedValue, int.MaxValue);
             }
         }
 

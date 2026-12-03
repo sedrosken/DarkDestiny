@@ -958,10 +958,6 @@ namespace ACE.Server.WorldObjects
                 finalDamage = finalDamage * pvpMod;
             }
 
-            // prestige Wizard's Crystal 6-piece: 10% magic absorb on incoming spell damage
-            if (targetPlayer != null)
-                finalDamage *= targetPlayer.GetSetCrystalMagicAbsorbMod();
-
             // show debug info
             if (sourceCreature != null && sourceCreature.DebugDamage.HasFlag(Creature.DebugDamageType.Attacker))
             {
@@ -974,43 +970,35 @@ namespace ACE.Server.WorldObjects
             return finalDamage;
         }
 
+        private const float MaxMagicAbsorb = 0.6f;
+
         public static float GetAbsorbMod(WorldObject source, Creature target)
         {
+            // prestige Wizard's Crystal 6-piece: 10% magic absorb, players only
+            var crystalAbsorb = target is Player player ? 1.0f - player.GetSetCrystalMagicAbsorbMod() : 0.0f;
+
             if (Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.CustomDM)
             {
-                switch (target.CombatMode)
+                // all sources are additive: 25% + 10% = 35%, capped at MaxMagicAbsorb
+                var absorb = crystalAbsorb;
+
+                // equipped items don't absorb in peace mode, the set crystal always does
+                if (target.CombatMode != CombatMode.NonCombat)
                 {
-                    case CombatMode.Melee:
+                    foreach (var item in target.EquippedObjects.Values)
+                    {
+                        if (item.GetAbsorbMagicDamage() == null)
+                            continue;
 
-                        // does target have shield equipped?
-                        var shield = target.GetEquippedShield();
-                        if (shield != null && shield.GetAbsorbMagicDamage() != null)
-                        {
-                            if (Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.Infiltration)
-                                return GetShieldMod(source, target, shield);
-                            else
-                                return AbsorbMagic(target, shield);
-                        }
-
-                        break;
-
-                    case CombatMode.Missile:
-
-                        var missileLauncherOrShield = target.GetEquippedMissileLauncher() ?? target.GetEquippedShield();
-                        if (missileLauncherOrShield != null && missileLauncherOrShield.GetAbsorbMagicDamage() != null)
-                            return AbsorbMagic(target, missileLauncherOrShield);
-
-                        break;
-
-                    case CombatMode.Magic:
-
-                        var caster = target.GetEquippedWand();
-                        if (caster != null && caster.GetAbsorbMagicDamage() != null)
-                            return AbsorbMagic(target, caster);
-
-                        break;
+                        // outside Infiltration, shields use the shield skill / facing angle formula
+                        if (item.IsShield && Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.Infiltration)
+                            absorb += 1.0f - GetShieldMod(source, target, item);
+                        else
+                            absorb += 1.0f - AbsorbMagic(target, item);
+                    }
                 }
-                return 1.0f;
+
+                return 1.0f - Math.Min(absorb, MaxMagicAbsorb);
             }
             else
             {
@@ -1031,7 +1019,7 @@ namespace ACE.Server.WorldObjects
                     missileLauncherMagicAbsorb = AbsorbMagic(target, missileLauncher);
 
                 var casterOrMissileAbsorb = Math.Min(casterMagicAbsorb, missileLauncherMagicAbsorb);
-                return Math.Min(shieldMagicAbsorb, casterOrMissileAbsorb);
+                return Math.Min(shieldMagicAbsorb, casterOrMissileAbsorb) * (1.0f - crystalAbsorb);
             }
         }
 

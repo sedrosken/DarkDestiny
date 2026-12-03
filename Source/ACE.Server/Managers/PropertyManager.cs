@@ -1059,6 +1059,7 @@ namespace ACE.Server.Managers
         
         public static readonly ReadOnlyDictionary<string, Property<string>> DefaultStringProperties =
             DictOf(
+                ("ip_account_limit_overrides", new Property<string>("", "comma separated ip=count pairs replacing ip_account_limit for those IPs. manage with /iplimit")),
                 ("ip_account_limit_whitelist", new Property<string>("", "comma separated IPs exempt from ip_account_limit (shared NAT, LAN events, etc.)")),
                 ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),
                 ("dat_older_warning_msg", new Property<string>("Your DAT files are incomplete.\nThis server does not support dynamic DAT updating at this time.\nPlease visit https://emulator.ac/how-to-play to download the complete DAT files.", "Warning message displayed (if show_dat_warning is true) to player if client attempts DAT download from server")),

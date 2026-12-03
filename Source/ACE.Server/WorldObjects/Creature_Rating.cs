@@ -310,9 +310,9 @@ namespace ACE.Server.WorldObjects
 
             // New bonus added to specialized defenses against damage of their respective attack type. (Applied in both PvE & PvP)
 
-            // - Specialized Melee Defense skill now adds 1 Damage Rating Resist for every 60 pts against melee attacks
-            // - Specialized Missile Defense skill now adds 1 Damage Rating Resist for every 50 pts against missile attacks
-            // - Specialized Magic Defense skill now adds 1 Damage Rating Resist for every 50 pts against magic attacks
+            // - Specialized Melee Defense skill now adds 1 Damage Rating Resist for every 30 pts against melee attacks (Dark Destiny; retail was 60)
+            // - Specialized Missile Defense skill now adds 1 Damage Rating Resist for every 30 pts against missile attacks (Dark Destiny; retail was 50)
+            // - Specialized Magic Defense skill now adds 1 Damage Rating Resist for every 30 pts against magic attacks (Dark Destiny; retail was 50)
 
             // only applies to players
             if (combatType == null || !(this is Player player))
@@ -325,7 +325,7 @@ namespace ACE.Server.WorldObjects
             if (creatureSkill.AdvancementClass != SkillAdvancementClass.Specialized)
                 return 0;
 
-            var divisor = skill == Skill.MeleeDefense ? 60 : 50;
+            var divisor = 30;
 
             // floor?
             return (int)creatureSkill.Base / divisor;

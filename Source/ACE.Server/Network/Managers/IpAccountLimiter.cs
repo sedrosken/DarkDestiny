@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 
@@ -44,7 +45,39 @@ namespace ACE.Server.Network.Managers
         }
 
         /// <summary>
-        /// True if letting this session stay outside the mine would put its IP over ip_account_limit.
+        /// Parses ip_account_limit_overrides ("ip=count,ip=count"). Malformed entries are ignored.
+        /// </summary>
+        public static Dictionary<string, long> GetOverrides()
+        {
+            var overrides = new Dictionary<string, long>();
+
+            var entries = PropertyManager.GetString("ip_account_limit_overrides").Item
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            foreach (var entry in entries)
+            {
+                var parts = entry.Split('=', StringSplitOptions.TrimEntries);
+
+                if (parts.Length == 2 && long.TryParse(parts[1], out var count) && count > 0)
+                    overrides[parts[0]] = count;
+            }
+
+            return overrides;
+        }
+
+        /// <summary>
+        /// The override for this IP if one is set, otherwise ip_account_limit.
+        /// </summary>
+        public static long GetLimit(IPAddress address)
+        {
+            if (GetOverrides().TryGetValue(address.ToString(), out var count))
+                return count;
+
+            return PropertyManager.GetLong("ip_account_limit").Item;
+        }
+
+        /// <summary>
+        /// True if letting this session stay outside the mine would put its IP over its account limit.
         /// Counts OTHER in-world, non-staff accounts on the same IP that are currently outside the mine landblock
         /// and are not themselves in an over-limit grace period. Players inside the mine are never counted.
         /// </summary>
@@ -53,7 +86,7 @@ namespace ACE.Server.Network.Managers
             if (IsExempt(session))
                 return false;
 
-            var limit = PropertyManager.GetLong("ip_account_limit").Item;
+            var limit = GetLimit(session.EndPointC2S.Address);
 
             var outside = NetworkManager.GetSessionsByAddress(session.EndPointC2S.Address)
                 .Count(s => s != session
