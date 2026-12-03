@@ -291,7 +291,7 @@ namespace ACE.Server.Managers
                 successChance = Math.Min(1.0, successChance + player.GetSetCrystalCraftingBonus());
 
                 // todo: remove this once foolproof salvage recipes are updated
-                if (foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId))
+                if (foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId) || (tool.WeenieClassId >= 6502600 && tool.WeenieClassId <= 6502602)) // 6502600-6502602: custom Turquoise, Obsidian, Green Jade
                     successChance = 1.0;
 
                 return successChance;
@@ -2469,11 +2469,6 @@ namespace ACE.Server.Managers
             WeenieClassName.W_MATERIALACE36634FOOLPROOFPERIDOT,
             WeenieClassName.W_MATERIALACE36635FOOLPROOFYELLOWTOPAZ,
             WeenieClassName.W_MATERIALACE36636FOOLPROOFZIRCON,
-
-            // custom foolproof (not in the WeenieClassName enum, so cast the WCIDs)
-            (WeenieClassName)6502600, // Foolproof Turquoise
-            (WeenieClassName)6502601, // Foolproof Obsidian
-            (WeenieClassName)6502602, // Foolproof Green Jade
         };
     }
 

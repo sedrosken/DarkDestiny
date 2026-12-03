@@ -752,6 +752,16 @@ namespace ACE.Entity.Enum.Properties
         /// See WorkmanshipTool.cs.
         /// </summary>
         WorkmanshipReduction                     = 10045,
+
+        /// <summary>
+        /// Spell Imprinting journal: spell id the current imprint displaced (0 = nothing).
+        /// </summary>
+        SpellImprintReplaced                     = 10046,
+
+        /// <summary>
+        /// Spell Imprinting journal flags. Bit 1: the replaced spell was in ExtraSpellsList.
+        /// </summary>
+        SpellImprintFlags                        = 10047,
     }
 
     public static class PropertyIntExtensions
