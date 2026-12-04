@@ -1,0 +1,1135 @@
+{
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x0100004E",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05000BB0",
+              "NewTexture": "0x0500FF64"
+            },
+            {
+              "OldTexture": "0x05000CBE",
+              "NewTexture": "0x0500FF65"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x01000477",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05000BB0",
+              "NewTexture": "0x0500FF64"
+            },
+            {
+              "OldTexture": "0x05000CBE",
+              "NewTexture": "0x0500FF65"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "1": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000001"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "2": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000002"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "3": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000003"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "4": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000004"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "5": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000005"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "6": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000006"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "7": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000007"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "8": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000008"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "9": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000009"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "10": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000A"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "11": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000B"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "12": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000C"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "13": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000D"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "14": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000E"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "15": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00000F"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "16": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000010"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "17": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000011"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "18": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000012"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "84": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00011F"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "85": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000120"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "86": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000121"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "87": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000122"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "88": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00016C"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "89": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00016D"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "90": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F00016E"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "91": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F0001E5"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "92": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F0001E7"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    },
+    "93": {
+      "Icon": "0x0602003B",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000240",
+              "NumColors": "0x00000040"
+            },
+            {
+              "Offset": "0x00000570",
+              "NumColors": "0x00000210"
+            },
+            {
+              "Offset": "0x00000300",
+              "NumColors": "0x00000020"
+            },
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F0001E6"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000280",
+              "NumColors": "0x00000060"
+            },
+            {
+              "Offset": "0x000002E0",
+              "NumColors": "0x00000020"
+            }
+          ],
+          "PaletteSet": "0x0F000025"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011287"
+}
