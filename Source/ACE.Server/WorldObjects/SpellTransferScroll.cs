@@ -401,12 +401,12 @@ namespace ACE.Server.WorldObjects
             public string ConfirmationMessage;
         }
 
-        public static InjectSpellData InjectSpell(WorldObject target, SpellId spellToAddId, bool requireConfirmation = false, bool confirmed = false, bool ignoreSlotLimit = false)
+        public static InjectSpellData InjectSpell(WorldObject target, SpellId spellToAddId, bool requireConfirmation = false, bool confirmed = false, bool ignoreSlotLimit = false, bool allowNonLoot = false)
         {
             InjectSpellData data = new InjectSpellData();
             data.Target = target;
 
-            if (data.Target.Workmanship == null && data.Target.ExtraSpellsMaxOverride == null)
+            if (!allowNonLoot && data.Target.Workmanship == null && data.Target.ExtraSpellsMaxOverride == null)
             {
                 data.Result = InjectSpellResult.YouDoNotPassCraftingRequirements;
                 return data;

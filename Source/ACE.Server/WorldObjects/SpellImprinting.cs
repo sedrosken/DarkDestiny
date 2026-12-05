@@ -19,7 +19,7 @@ namespace ACE.Server.WorldObjects
     /// Dark Destiny: Spell Imprinting
     ///  1. Infused Quill + Level VI / VII scroll -> Spell Imprint (school must be specialized)
     ///       VII: Level VIII debuff check = 425 base,  VI: Level VII debuff check = 325 base
-    ///  2. Spell Imprint + loot-generated item -> spell added to item
+    ///  2. Spell Imprint + loot-generated or quest equipment -> spell added to item
     ///       VII: Level VII debuff check = 325 base,   VI: Level VI debuff check = 275 base
     ///     An item already carrying an imprint gets it overwritten: the old imprint is removed and whatever it
     ///     displaced is restored (journalled in SpellImprintReplaced / SpellImprintFlags). On failure the old imprint stays.
@@ -220,6 +220,11 @@ namespace ACE.Server.WorldObjects
         private static bool IsWeapon(WorldObject t) =>
             t.ItemType == ItemType.MeleeWeapon || t.ItemType == ItemType.MissileWeapon || t.ItemType == ItemType.Caster;
 
+        // quest gear: anything equippable with no workmanship. Stacks (ammo, thrown weapons) are excluded.
+        private static bool IsQuestGear(WorldObject t) =>
+            t.ItemWorkmanship == null && !(t is Stackable) && (t.ValidLocations ?? EquipMask.None) != EquipMask.None
+            && (t.ItemType & (ItemType.WeaponOrCaster | ItemType.Vestements | ItemType.Jewelry)) != 0;
+
         private static bool IsEligible(WorldObject target, Spell spell, int quillWcid)
         {
             var school = spell.School;
@@ -266,9 +271,11 @@ namespace ACE.Server.WorldObjects
             if (spell.NotFound)
                 return;
 
-            if (target.ItemWorkmanship == null)
+            var questGear = IsQuestGear(target);
+
+            if (target.ItemWorkmanship == null && !questGear)
             {
-                Msg(player, $"Imprints can only be applied to loot-generated items.");
+                Msg(player, $"Imprints can only be applied to loot-generated items and quest equipment.");
                 return;
             }
 
@@ -305,6 +312,13 @@ namespace ACE.Server.WorldObjects
             var castable = target.ItemType == ItemType.Caster && (school == MagicSchool.WarMagic || school == MagicSchool.LifeMagic
                 || (school == MagicSchool.CreatureEnchantment && spell.IsHarmful));
 
+            // keep the quest item's own requirements as the baseline, so its native spells aren't counted again
+            if (questGear)
+            {
+                target.BaseItemDifficultyOverride ??= target.ItemDifficulty ?? 0;
+                target.BaseSpellcraftOverride ??= target.ItemSpellcraft;
+            }
+
             // take the old imprint off the spell list (reversible) so validation sees the item without it
             if (prev != null)
                 LiftPrevious(target, prev);
@@ -313,7 +327,7 @@ namespace ACE.Server.WorldObjects
             if (!castable)
             {
                 // validate only (nothing is changed yet)
-                data = SpellTransferScroll.InjectSpell(target, (SpellId)spell.Id, true, true, true);
+                data = SpellTransferScroll.InjectSpell(target, (SpellId)spell.Id, true, true, true, questGear);
                 if (data.Result != SpellTransferScroll.InjectSpellResult.ReadyToProceed)
                 {
                     if (prev != null)
@@ -362,6 +376,10 @@ namespace ACE.Server.WorldObjects
             if (prev != null)
                 CommitPrevious(target, prev);
 
+            // the injection below rewrites these; quest items keep their own
+            var questLongDesc = target.LongDesc;
+            var questManaRate = target.ManaRate;
+
             int replaced;
             var flags = 0;
             if (castable)
@@ -375,6 +393,13 @@ namespace ACE.Server.WorldObjects
                 if (replaced != 0 && ExtraSpellsContains(target, (uint)replaced))
                     flags |= FlagReplacedWasExtra;
                 SpellTransferScroll.ContinueInjectSpell(data);
+            }
+
+            if (questGear)
+            {
+                target.LongDesc = questLongDesc;
+                if (questManaRate == 0) // never make a non-draining item start draining
+                    target.ManaRate = questManaRate;
             }
 
             // journal
@@ -547,6 +572,8 @@ namespace ACE.Server.WorldObjects
             foreach (var id in allSpells)
             {
                 if (id == (SpellId)spell.Id) continue;
+                // quest gear: native spells are already covered by the base overrides
+                if (target.ItemWorkmanship == null && !ExtraSpellsContains(target, (uint)id)) continue;
                 var s = new Spell(id);
                 if (s.NotFound) continue;
                 if (s.IsCantrip) cantrips.Add(id);
