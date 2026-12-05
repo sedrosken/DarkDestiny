@@ -31,6 +31,11 @@ namespace ACE.Server.Physics.Animation
         public const float SidestepFactor = 0.5f;
         public const float WalkAnimSpeed = 3.1199999f;
 
+        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        // set while an existing movement state is being re-applied (not a newly issued motion)
+        private bool ReapplyingState;
+
         public MotionInterp() { }
 
         public MotionInterp(PhysicsObj obj, WeenieObject wobj)
@@ -265,10 +270,19 @@ namespace ACE.Server.Physics.Animation
         {
             if (PhysicsObj == null || !Initted) return;
 
-            if (WeenieObj == null || WeenieObj.IsCreature() && PhysicsObj.movement_is_autonomous())
-                apply_raw_movement(false, false);
-            else
-                apply_interpreted_movement(false, false);
+            var wasReapplying = ReapplyingState;
+            ReapplyingState = true;
+            try
+            {
+                if (WeenieObj == null || WeenieObj.IsCreature() && PhysicsObj.movement_is_autonomous())
+                    apply_raw_movement(false, false);
+                else
+                    apply_interpreted_movement(false, false);
+            }
+            finally
+            {
+                ReapplyingState = wasReapplying;
+            }
         }
 
         public void SetHoldKey(HoldKey key, bool cancelMoveTo)
@@ -431,10 +445,19 @@ namespace ACE.Server.Physics.Animation
         {
             if (PhysicsObj == null || !Initted) return;
 
-            if (WeenieObj != null && !WeenieObj.IsCreature() || !PhysicsObj.movement_is_autonomous())
-                apply_interpreted_movement(cancelMoveTo, allowJump);
-            else
-                apply_raw_movement(cancelMoveTo, allowJump);
+            var wasReapplying = ReapplyingState;
+            ReapplyingState = true;
+            try
+            {
+                if (WeenieObj != null && !WeenieObj.IsCreature() || !PhysicsObj.movement_is_autonomous())
+                    apply_interpreted_movement(cancelMoveTo, allowJump);
+                else
+                    apply_raw_movement(cancelMoveTo, allowJump);
+            }
+            finally
+            {
+                ReapplyingState = wasReapplying;
+            }
         }
 
         public void apply_interpreted_movement(bool cancelMoveTo, bool allowJump)
@@ -458,7 +481,15 @@ namespace ACE.Server.Physics.Animation
                 if (!StandingLongJump)
                 {
                     movementParams.Speed = InterpretedState.ForwardSpeed;
-                    DoInterpretedMotion(InterpretedState.ForwardCommand, movementParams);
+
+                    // Actions (e.g. MagicPowerUp windups) are one-shot. Cast code leaves them in ForwardCommand,
+                    // so re-applying the state would append a second copy to the player's animation sequence.
+                    var replayedAction = ReapplyingState && PhysicsObj.IsPlayer && (InterpretedState.ForwardCommand & (uint)CommandMask.Action) != 0;
+
+                    if (!replayedAction)
+                        DoInterpretedMotion(InterpretedState.ForwardCommand, movementParams);
+                    else if (ACE.Server.WorldObjects.Player.LogStrandedAnimations)
+                        log.Info($"[CAST DIAG] {PhysicsObj.Name} skipped replay of {(MotionCommand)InterpretedState.ForwardCommand}\n{System.Environment.StackTrace}");
 
                     if (InterpretedState.SideStepCommand != 0)
                     {

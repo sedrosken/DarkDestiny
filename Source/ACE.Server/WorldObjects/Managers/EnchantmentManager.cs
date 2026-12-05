@@ -1742,6 +1742,9 @@ namespace ACE.Server.WorldObjects.Managers
                     enchantment.CachedModifiedStatModValue = tickAmount;
                 }
 
+                // weenie multipliers: pet -> monster, or monster -> pet
+                tickAmount *= Creature.GetPetDamageMod(damager, creature);
+
                 // make sure the target's current health is not exceeded
                 if (tickAmountTotal + tickAmount >= creature.Health.Current)
                 {

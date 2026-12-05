@@ -157,6 +157,9 @@ namespace ACE.Server.WorldObjects
                             if (combatPet != null)
                                 petDmg *= combatPet.PetPowerFactor();
 
+                            // weenie multipliers: pet -> monster, or monster -> pet
+                            petDmg *= GetPetDamageMod(this, targetCreature);
+
                             targetCreature.TakeDamage(this, damageEvent.DamageType, petDmg);
                             Pet.TryReportPetDamage(this, targetCreature, petDmg, damageEvent.DamageType, damageEvent.IsCritical);
                             EmitSplatter(targetCreature, petDmg);

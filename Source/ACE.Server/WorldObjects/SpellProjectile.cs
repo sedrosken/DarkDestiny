@@ -1132,6 +1132,9 @@ namespace ACE.Server.WorldObjects
             var sourceCreature = ProjectileSource as Creature;
             var sourcePlayer = ProjectileSource as Player;
 
+            // weenie multipliers: pet -> monster, or monster -> pet
+            damage *= Creature.GetPetDamageMod(ProjectileSource, target);
+
             var pkBattle = sourcePlayer != null && targetPlayer != null;
 
             var amount = 0u;

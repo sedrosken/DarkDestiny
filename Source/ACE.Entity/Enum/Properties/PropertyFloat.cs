@@ -252,5 +252,11 @@ namespace ACE.Entity.Enum.Properties
         // CustomDM — additive XP fraction from equipped items (Pyreal imbue etc.); 0.06 = +6%.
         [AssessmentProperty]
         GearXpMod                      = 10020,
+
+        // monster damage multipliers vs. pets; unset = 1.0
+        DamageFromPetsMod              = 10021,
+        DamageToPetsMod                = 10022,
+        // monster chance (0.0 - 1.0) to hit a pet, replacing the skill check; unset = normal
+        PetHitChanceOverride           = 10023,
     }
 }

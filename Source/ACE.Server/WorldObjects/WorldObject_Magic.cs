@@ -219,6 +219,14 @@ namespace ACE.Server.WorldObjects
             //Console.WriteLine($"{target.Name}.ResistSpell({Name}, {spell.Name}): magicSkill: {magicSkill}, difficulty: {difficulty}");
             bool resisted = MagicDefenseCheck(magicSkill, difficulty, out float resistChance, resistChanceMod, targetPlayer != null ? (float)targetPlayer.CachedMagicDefenseCapBonus : 5.0f);
 
+            // weenie override for monster -> pet (resistable spells)
+            var petHitChance = Creature.GetPetHitChance(this, target);
+            if (petHitChance != null)
+            {
+                resistChance = 1.0f - petHitChance.Value;
+                resisted = resistChance > ThreadSafeRandom.Next(0.0f, 1.0f);
+            }
+
             if (targetPlayer != null)
             {
                 if (targetPlayer.UnderLifestoneProtection)
@@ -736,6 +744,10 @@ namespace ACE.Server.WorldObjects
 
             tryBoost = (int)Math.Round(tryBoost * targetCreature.GetResistanceMod(resistanceType));
 
+            // weenie multipliers: pet -> monster, or monster -> pet (harm)
+            if (tryBoost < 0)
+                tryBoost = (int)Math.Round(tryBoost * Creature.GetPetDamageMod(creature, targetCreature));
+
             int boost = tryBoost;
 
             // handle cloak damage proc for harm other
@@ -1089,6 +1101,14 @@ namespace ACE.Server.WorldObjects
             var drainMod = isDrain ? (float)transferSource.GetResistanceMod(GetDrainResistanceType(spell.Source)) : 1.0f;
 
             srcVitalChange = (uint)Math.Round(transferSource.GetCreatureVital(spell.Source).Current * spell.Proportion * drainMod);
+
+            // weenie multipliers: pet -> monster, or monster -> pet (drain)
+            if (transferSource != caster)
+            {
+                var petMod = Creature.GetPetDamageMod(caster, transferSource);
+                if (petMod != 1.0f)
+                    srcVitalChange = (uint)Math.Min(Math.Round(srcVitalChange * petMod), transferSource.GetCreatureVital(spell.Source).Current);
+            }
 
             // TransferCap caps both srcVitalChange and destVitalChange
             // https://asheron.fandom.com/wiki/Announcements_-_2003/01_-_The_Slumbering_Giant#Letter_to_the_Players

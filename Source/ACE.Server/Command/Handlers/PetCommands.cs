@@ -1,3 +1,5 @@
+using ACE.Server.Factories;
+using ACE.Database;
 using ACE.Entity.Enum;
 using ACE.Server.Command;
 using ACE.Server.Network;
@@ -228,6 +230,82 @@ namespace ACE.Server.Command.Handlers
 
             session.Player.GrantPetXP(amount);
             CommandHandlerHelper.WriteOutputInfo(session, $"Granted {amount:N0} XP to your pet.");
+        }
+
+        /// <summary>
+        /// Admin/test command: creates a pet egg imprinted with a creature, the same way a kill drop does.
+        /// </summary>
+        [CommandHandler("petegg", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, 1,
+            "Creates a pet egg imprinted with the given creature.",
+            "<wcid>")]
+        public static void HandlePetEgg(Session session, params string[] parameters)
+        {
+            var player = session?.Player;
+            if (player == null)
+                return;
+
+            if (!uint.TryParse(parameters[0], out var wcid))
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, "Usage: /petegg <wcid>");
+                return;
+            }
+
+            var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
+            if (weenie == null)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"Weenie {wcid} was not found.");
+                return;
+            }
+
+            // only killable monsters drop eggs: Creature and Cow weenie types.
+            // Vendors, pets, game pieces, player types and all non-creatures are rejected.
+            if (weenie.WeenieType != WeenieType.Creature && weenie.WeenieType != WeenieType.Cow)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"{wcid} is WeenieType.{weenie.WeenieType}, which can't produce a pet.");
+                return;
+            }
+
+            // built off-world only so the egg can snapshot its appearance; never enters the world
+            var source = WorldObjectFactory.CreateNewWorldObject(wcid) as Creature;
+            if (source == null)
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, $"Couldn't build creature {wcid}.");
+                return;
+            }
+
+            try
+            {
+                // NPCs share WeenieType.Creature, but can't be attacked, so they never drop eggs
+                if (!source.Attackable)
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, $"{source.Name} ({wcid}) isn't attackable, so it can't produce a pet.");
+                    return;
+                }
+
+                var egg = WorldObjectFactory.CreateNewWorldObject(PetZoo.EggWcid);
+                if (egg == null)
+                {
+                    CommandHandlerHelper.WriteOutputInfo(session, $"Couldn't create the pet egg (wcid {PetZoo.EggWcid}).");
+                    return;
+                }
+
+                Pet.ImprintCreature(egg, source);
+                Pet.EnsurePetXpDisplay(egg);
+                if (egg is PetDevice device)
+                    Pet.UpdatePetDeviceDescription(device);
+
+                if (player.TryCreateInInventoryWithNetworking(egg, out _, true))
+                    CommandHandlerHelper.WriteOutputInfo(session, $"Created {egg.Name} from wcid {wcid}.");
+                else
+                {
+                    egg.Destroy();
+                    CommandHandlerHelper.WriteOutputInfo(session, "No room in your inventory.");
+                }
+            }
+            finally
+            {
+                source.Destroy();
+            }
         }
     }
 }

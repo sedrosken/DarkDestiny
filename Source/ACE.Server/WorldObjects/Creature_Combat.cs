@@ -1580,6 +1580,34 @@ namespace ACE.Server.WorldObjects
             }
         }
 
+        /// <summary>
+        /// Monster weenie damage multiplier for pet vs. monster hits, in either direction. 1.0 if not applicable or unset.
+        /// Pets are excluded as the "monster" side, so imprinted pets never use their parent's values.
+        /// </summary>
+        public static float GetPetDamageMod(WorldObject attacker, Creature target)
+        {
+            if (attacker is Pet)
+            {
+                if (target != null && !(target is Pet) && !(target is Player))
+                    return (float)Math.Max(0.0, target.DamageFromPetsMod ?? 1.0);
+            }
+            else if (target is Pet && attacker is Creature monster && !(attacker is Player))
+                return (float)Math.Max(0.0, monster.DamageToPetsMod ?? 1.0);
+
+            return 1.0f;
+        }
+
+        /// <summary>
+        /// The attacking monster's weenie hit chance against a pet (0.0 - 1.0), or null to use the normal skill check
+        /// </summary>
+        public static float? GetPetHitChance(WorldObject attacker, WorldObject target)
+        {
+            if (target is Pet && attacker is Creature monster && !(attacker is Player) && !(attacker is Pet) && monster.PetHitChanceOverride != null)
+                return (float)Math.Clamp(monster.PetHitChanceOverride.Value, 0.0, 1.0);
+
+            return null;
+        }
+
         public virtual bool CanDamage(Creature target)
         {
             if (target is Player)

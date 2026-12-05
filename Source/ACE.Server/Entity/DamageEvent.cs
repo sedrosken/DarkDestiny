@@ -802,6 +802,11 @@ namespace ACE.Server.Entity
             if (Common.ConfigManager.Config.Server.WorldRuleset == Common.Ruleset.CustomDM && playerDefender != null)
                 evadeChance = Math.Min(evadeChance, 0.90f + ((CombatType == CombatType.Missile ? playerDefender.CachedMissileDefenseCapBonus : playerDefender.CachedMeleeDefenseCapBonus) * 0.01));
 
+            // weenie override for monster -> pet (melee and missile)
+            var petHitChance = Creature.GetPetHitChance(attacker, defender);
+            if (petHitChance != null)
+                evadeChance = 1.0f - petHitChance.Value;
+
             return (float)evadeChance;
         }
 

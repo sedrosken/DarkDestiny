@@ -3290,6 +3290,24 @@ namespace ACE.Server.WorldObjects
             set { if (!value.HasValue) RemoveProperty(PropertyInt.GearMaxMana); else SetProperty(PropertyInt.GearMaxMana, value.Value); }
         }
 
+        public double? DamageFromPetsMod
+        {
+            get => GetProperty(PropertyFloat.DamageFromPetsMod);
+            set { if (!value.HasValue) RemoveProperty(PropertyFloat.DamageFromPetsMod); else SetProperty(PropertyFloat.DamageFromPetsMod, value.Value); }
+        }
+
+        public double? DamageToPetsMod
+        {
+            get => GetProperty(PropertyFloat.DamageToPetsMod);
+            set { if (!value.HasValue) RemoveProperty(PropertyFloat.DamageToPetsMod); else SetProperty(PropertyFloat.DamageToPetsMod, value.Value); }
+        }
+
+        public double? PetHitChanceOverride
+        {
+            get => GetProperty(PropertyFloat.PetHitChanceOverride);
+            set { if (!value.HasValue) RemoveProperty(PropertyFloat.PetHitChanceOverride); else SetProperty(PropertyFloat.PetHitChanceOverride, value.Value); }
+        }
+
         public double? GearXpMod
         {
             get => GetProperty(PropertyFloat.GearXpMod);

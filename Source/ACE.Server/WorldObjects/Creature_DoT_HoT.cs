@@ -83,6 +83,17 @@ namespace ACE.Server.WorldObjects
             tickAmount = (int)Math.Round(tickAmount * dotResistRatingMod);
             totalAmount = (int)Math.Round(totalAmount * dotResistRatingMod);
 
+            // weenie multipliers: pet -> monster, or monster -> pet (bleeds, extended harm/projectile spells)
+            var petMod = GetPetDamageMod(source, this);
+            if (petMod != 1.0f)
+            {
+                totalAmount = (int)Math.Round(totalAmount * petMod);
+                if (totalAmount <= 0)
+                    return;
+                // a zero tick would never use up the total
+                tickAmount = Math.Max(1, (int)Math.Round(tickAmount * petMod));
+            }
+
             lock(DoTHoTListLock)
             {
                 ActiveDamageOverTimeList.Add(new DoTInfo(tickAmount, totalAmount, combatType, damageType, source));

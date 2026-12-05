@@ -100,7 +100,7 @@ namespace ACE.Server.WorldObjects
 
                         if (damageEvent.HasDamage)
                         {
-                            var petDmg = damageEvent.Damage * missilePet.PetPowerFactor();
+                            var petDmg = damageEvent.Damage * missilePet.PetPowerFactor() * Creature.GetPetDamageMod(missilePet, targetCreature);
 
                             targetCreature.TakeDamage(missilePet, damageEvent.DamageType, petDmg);
                             Pet.TryReportPetDamage(missilePet, targetCreature, petDmg, damageEvent.DamageType, damageEvent.IsCritical, worldObject.Name);
@@ -151,7 +151,7 @@ namespace ACE.Server.WorldObjects
                         // monster damage pet
                         if (damageEvent.HasDamage)
                         {
-                            targetCreature.TakeDamage(sourceCreature, damageEvent.DamageType, damageEvent.Damage);
+                            targetCreature.TakeDamage(sourceCreature, damageEvent.DamageType, damageEvent.Damage * Creature.GetPetDamageMod(sourceCreature, targetCreature));
 
                             // blood splatter?
 
