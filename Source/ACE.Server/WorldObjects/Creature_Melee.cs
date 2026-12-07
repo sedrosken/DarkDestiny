@@ -163,7 +163,7 @@ namespace ACE.Server.WorldObjects
             return cleaveTargets;
         }
 
-        public const float ProjectileSplitCylRange = 2.0f;
+        public const float ProjectileSplitCylRange = 5.0f;
 
         /// <summary>
         /// Obsidian "Arrow Split": returns up to maxSplits creatures standing next to the struck

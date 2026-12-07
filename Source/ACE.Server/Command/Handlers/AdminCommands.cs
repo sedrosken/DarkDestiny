@@ -2700,6 +2700,52 @@ namespace ACE.Server.Command.Handlers
             PlayerManager.BroadcastToAuditChannel(session.Player, $"{session.Player.Name} has created {obj.Name} (0x{obj.Guid:X8}) in their inventory.");
         }
 
+        [CommandHandler("cip", AccessLevel.Developer, CommandHandlerFlag.RequiresWorld, 3, "Creates an object in another online player's inventory.", "<wcid or classname> <amount> <player name>\n")]
+        public static void HandleCIP(Session session, params string[] parameters)
+        {
+            var weenie = GetWeenieForCreate(session, parameters[0], true);
+
+            if (weenie == null)
+                return;
+
+            if (!ushort.TryParse(parameters[1], out var stackSize) || stackSize == 0)
+            {
+                session.Network.EnqueueSend(new GameMessageSystemChat($"amount must be number between 1 - {ushort.MaxValue}", ChatMessageType.Broadcast));
+                return;
+            }
+
+            var playerName = string.Join(" ", parameters.Skip(2));
+            var target = PlayerManager.GetOnlinePlayer(playerName);
+
+            if (target == null)
+            {
+                session.Network.EnqueueSend(new GameMessageSystemChat($"{playerName} is not online.", ChatMessageType.Broadcast));
+                return;
+            }
+
+            var obj = WorldObjectFactory.CreateNewWorldObject(weenie);
+
+            if (obj == null)
+            {
+                session.Network.EnqueueSend(new GameMessageSystemChat($"Failed to create {weenie.ClassName}.", ChatMessageType.Broadcast));
+                return;
+            }
+
+            if (obj.MaxStackSize != null)
+                obj.SetStackSize(Math.Min(stackSize, (ushort)obj.MaxStackSize));
+
+            if (!target.TryCreateInInventoryWithNetworking(obj))
+            {
+                obj.Destroy();
+                session.Network.EnqueueSend(new GameMessageSystemChat($"Could not add {obj.Name} to {target.Name}'s inventory (full or overburdened).", ChatMessageType.Broadcast));
+                return;
+            }
+
+            session.Network.EnqueueSend(new GameMessageSystemChat($"Created {obj.Name} (0x{obj.Guid:X8}) in {target.Name}'s inventory.", ChatMessageType.Broadcast));
+
+            PlayerManager.BroadcastToAuditChannel(session.Player, $"{session.Player.Name} has created {obj.Name} (0x{obj.Guid:X8}) in {target.Name}'s inventory.");
+        }
+
         [CommandHandler("crack", AccessLevel.Envoy, CommandHandlerFlag.RequiresWorld, 0, "Cracks the most recently appraised locked target.", "[. open it too]")]
         public static void HandleCrack(Session session, params string[] parameters)
         {

@@ -11,6 +11,10 @@ namespace ACE.Server.Physics.Animation
     /// </summary>
     public class MotionInterp
     {
+        // throttles the [CAST DIAG] skipped-replay line
+        private DateTime lastReplayDiag = DateTime.MinValue;
+        private static readonly TimeSpan ReplayDiagInterval = TimeSpan.FromSeconds(30);
+
         public bool Initted;
         public WeenieObject WeenieObj;
         public PhysicsObj PhysicsObj;
@@ -488,8 +492,11 @@ namespace ACE.Server.Physics.Animation
 
                     if (!replayedAction)
                         DoInterpretedMotion(InterpretedState.ForwardCommand, movementParams);
-                    else if (ACE.Server.WorldObjects.Player.LogStrandedAnimations)
+                    else if (ACE.Server.WorldObjects.Player.LogStrandedAnimations && DateTime.UtcNow - lastReplayDiag > ReplayDiagInterval)
+                    {
+                        lastReplayDiag = DateTime.UtcNow;
                         log.Info($"[CAST DIAG] {PhysicsObj.Name} skipped replay of {(MotionCommand)InterpretedState.ForwardCommand}\n{System.Environment.StackTrace}");
+                    }
 
                     if (InterpretedState.SideStepCommand != 0)
                     {

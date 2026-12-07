@@ -3636,6 +3636,12 @@ namespace ACE.Server.WorldObjects
             set { if (!value) RemoveProperty(PropertyBool.IsVendorGeneratedItem); else SetProperty(PropertyBool.IsVendorGeneratedItem, value); }
         }
 
+        public bool NotReducible
+        {
+            get => GetProperty(PropertyBool.NotReducible) ?? false;
+            set { if (!value) RemoveProperty(PropertyBool.NotReducible); else SetProperty(PropertyBool.NotReducible, value); }
+        }
+
         public bool BlockSpellExtraction
         {
             get => GetProperty(PropertyBool.BlockSpellExtraction) ?? false;

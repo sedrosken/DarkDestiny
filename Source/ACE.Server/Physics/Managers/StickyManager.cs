@@ -120,6 +120,17 @@ namespace ACE.Server.Physics.Animation
 
             offset.Origin *= delta;
 
+            // sticky movement is flat (Z = 0), so on an incline the sphere ends up above the ground,
+            // loses contact (LeaveGround) and the player hops in place after each swing.
+            // keep the offset on the plane the player is standing on instead
+            if (PhysicsObj.TransientState.HasFlag(TransientStateFlags.Contact) && PhysicsObj.TransientState.HasFlag(TransientStateFlags.OnWalkable))
+            {
+                var normal = PhysicsObj.Position.GlobalToLocalVec(PhysicsObj.ContactPlane.Normal);
+
+                if (normal.Z > PhysicsGlobals.EPSILON)
+                    offset.Origin.Z = -(normal.X * offset.Origin.X + normal.Y * offset.Origin.Y) / normal.Z;
+            }
+
             var curHeading = PhysicsObj.Position.Frame.get_heading();
             var targetHeading = PhysicsObj.Position.heading(targetPosition);
             var heading = targetHeading - curHeading;

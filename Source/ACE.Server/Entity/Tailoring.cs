@@ -420,6 +420,13 @@ namespace ACE.Server.Entity
             var validLocations = target.ValidLocations ?? EquipMask.None;
             var clothingPriority = CoverageMask.Unknown;
 
+            if (target.NotReducible)
+            {
+                player.Session.Network.EnqueueSend(new GameMessageSystemChat($"The coverage of the {target.NameWithMaterial} cannot be reduced.", ChatMessageType.Broadcast));
+                player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+                return;
+            }
+
             switch (source.WeenieClassId)
             {
                 case ArmorMainReductionTool:

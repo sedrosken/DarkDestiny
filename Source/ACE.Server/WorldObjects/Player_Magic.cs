@@ -749,7 +749,7 @@ namespace ACE.Server.WorldObjects
 
                     // snapshot the server anim queue/sequence shortly after the windup is applied
                     if (!LogStrandedAnimations) return;
-                    foreach (var t in new[] { 0.05, 0.6, 1.2 })
+                    foreach (var t in new[] { 0.6 })
                     {
                         var snap = new ActionChain();
                         snap.AddDelaySeconds(t);

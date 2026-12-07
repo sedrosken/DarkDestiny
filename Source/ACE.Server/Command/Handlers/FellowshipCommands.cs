@@ -60,7 +60,8 @@ namespace ACE.Server.Command.Handlers
             "  remove [name]   - dismiss a player (or your appraised target)\n" +
             "  leave           - leave your fellowship\n" +
             "  leader [name]   - pass leadership to a fellow (or your appraised target)\n" +
-            "  list            - list fellowship members\n" +
+            "  players         - list your fellowship's members\n" +
+            "  list            - list all active fellowships (members, landblock, join mode)\n" +
             "  join [name]     - ask to join the fellowship that player is in (or your appraised target's)\n" +
             "  accept [name]   - leader: accept a pending join request\n" +
             "  decline [name]  - leader: decline a pending join request\n" +
@@ -70,7 +71,7 @@ namespace ACE.Server.Command.Handlers
 
         [CommandHandler("fcmd", AccessLevel.Player, CommandHandlerFlag.RequiresWorld, 1,
             "Manage your fellowship from chat (works around the client's 9-member recruit button lockout).",
-            "<add|remove|leave|leader|list|join|accept|decline|allowjoin|askjoin|denyjoin> [character name]")]
+            "<add|remove|leave|leader|players|list|join|accept|decline|allowjoin|askjoin|denyjoin> [character name]")]
         public static void HandleFcmd(Session session, params string[] parameters)
         {
             var player = session.Player;
@@ -90,8 +91,11 @@ namespace ACE.Server.Command.Handlers
                 case "leader":
                     HandleLeader(player, name);
                     break;
-                case "list":
+                case "players":
                     HandleList(player);
+                    break;
+                case "list":
+                    HandleListAll(player);
                     break;
                 case "join":
                     HandleJoin(player, name);
@@ -231,6 +235,34 @@ namespace ACE.Server.Command.Handlers
             {
                 var tag = member.Guid.Full == fellowship.FellowshipLeaderGuid ? " (Leader)" : "";
                 player.SendMessage($"  {member.Name}{tag}");
+            }
+        }
+
+        private static void HandleListAll(Player player)
+        {
+            // there is no global fellowship registry, so collect them from online players
+            var fellowships = PlayerManager.GetAllOnline()
+                .Select(p => p.Fellowship)
+                .Where(f => f != null)
+                .Distinct()
+                .ToList();
+
+            if (fellowships.Count == 0)
+            {
+                player.SendMessage("There are no active fellowships.");
+                return;
+            }
+
+            player.SendMessage($"Active fellowships ({fellowships.Count}):");
+
+            foreach (var f in fellowships.OrderBy(f => f.FellowshipName))
+            {
+                var members = f.GetFellowshipMembers();
+                var leader = members.Values.FirstOrDefault(m => m.Guid.Full == f.FellowshipLeaderGuid) ?? members.Values.FirstOrDefault();
+                var landblock = leader != null ? $"0x{leader.Location.Landblock:X4}" : "unknown";
+                var locked = f.IsLocked ? ", locked" : "";
+
+                player.SendMessage($"  {f.FellowshipName} - {members.Count}/{Fellowship.MaxFellows} members, landblock {landblock}, join: {GetJoinMode(f).ToString().ToLower()}{locked}");
             }
         }
 
