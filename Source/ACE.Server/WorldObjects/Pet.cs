@@ -73,6 +73,18 @@ namespace ACE.Server.WorldObjects
             4263,   // Tall Deru
         };
 
+        // Creatures whose own model is a blank/invisible stand-in (the visible object is scenery).
+        // Pet / zoo animal borrows its MODEL from the listed weenie and skips the ObjDesc snapshot.
+        // key = creature wcid, value = weenie to borrow the look from.
+        public static readonly Dictionary<uint, uint> LookOverrideWcids = new Dictionary<uint, uint>
+        {
+            { 22116, 22215 },   // Dark Sarcophagus (invisible) -> Dark Sarcophagus (visible model)
+        };
+
+        // true when ApplyCreatureAppearance used a LookOverrideWcids model; CalculateObjDesc
+        // then ignores the snapshot (it belongs to the invisible model).
+        protected bool usingLookOverride;
+
         // A clothed humanoid's real look (armor/robes + the palette that rides with them)
         // is assembled from its equipped items into its finished ObjDesc at runtime -- none
         // of it lives on the base weenie. So at kill time we snapshot the monster's finished
@@ -858,6 +870,32 @@ namespace ACE.Server.WorldObjects
             var shade = w.GetProperty(PropertyFloat.Shade);
             if (shade != null) SetProperty(PropertyFloat.Shade, shade.Value);
 
+            // invisible-model creatures: borrow the visible look from another weenie
+            usingLookOverride = false;
+            if (LookOverrideWcids.TryGetValue(w.WeenieClassId, out var lookWcid))
+            {
+                var look = DatabaseManager.World.GetCachedWeenie(lookWcid);
+                if (look != null && (look.GetProperty(PropertyDataId.Setup) ?? 0) != 0)
+                {
+                    SetProperty(PropertyDataId.Setup, look.GetProperty(PropertyDataId.Setup).Value);
+
+                    var lookCb = look.GetProperty(PropertyDataId.ClothingBase);
+                    if (lookCb != null && lookCb != 0) SetProperty(PropertyDataId.ClothingBase, lookCb.Value);
+                    else RemoveProperty(PropertyDataId.ClothingBase);
+
+                    var lookPal = look.GetProperty(PropertyDataId.PaletteBase);
+                    if (lookPal != null && lookPal != 0) SetProperty(PropertyDataId.PaletteBase, lookPal.Value);
+
+                    var lookTemplate = look.GetProperty(PropertyInt.PaletteTemplate);
+                    if (lookTemplate != null) SetProperty(PropertyInt.PaletteTemplate, lookTemplate.Value);
+
+                    var lookShade = look.GetProperty(PropertyFloat.Shade);
+                    if (lookShade != null) SetProperty(PropertyFloat.Shade, lookShade.Value);
+
+                    usingLookOverride = true;
+                }
+            }
+
             // translucency (Float 76) - reproduces ghostly / see-through creatures
             var translucency = w.GetProperty(PropertyFloat.Translucency);
             if (translucency != null) SetProperty(PropertyFloat.Translucency, translucency.Value);
@@ -967,7 +1005,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public override ACE.Entity.ObjDesc CalculateObjDesc()
         {
-            if (capturedObjDesc != null)
+            if (capturedObjDesc != null && !usingLookOverride)
                 return capturedObjDesc;
 
             return base.CalculateObjDesc();

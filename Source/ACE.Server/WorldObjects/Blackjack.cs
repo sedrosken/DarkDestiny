@@ -28,6 +28,9 @@ namespace ACE.Server.WorldObjects
         public const uint ChipWcid        = 9871098;
         public const uint ChipPouchWcid   = 9871101;
         public const uint WinTokenWcid    = 9871191;   // Win Token: 1 per winning hand (free hand included)
+        public const uint TreasureKeyWcid = 9871238;   // Blackjack Treasure Chest Key (opens chest 9871237)
+        public const uint TreasureChestWcid = 9871237; // Blackjack Treasure Chest -- contents rolled in FillTreasureChest
+        private const int TreasureKeyOdds = 100;       // 1 in N chance per winning hand
 
         // ---- Number plaques (scoreboard) ----
         public const uint PlayerTensWcid  = 9871103;
@@ -47,7 +50,6 @@ namespace ACE.Server.WorldObjects
         private const double IdleTimeout = 90;                  // seconds without input -> hand forfeited
         private const int DeckCount = 6;
         private const int MaxHands = 4;                         // re-split up to 4 hands total
-        private const float SpeechRange = 20f;
         private const string ControlsHint = "Pull the Hit Lever to HIT, pull the Stand Lever to STAND.";
 
         private static readonly ConcurrentDictionary<uint, Game> gamesByPlayer = new ConcurrentDictionary<uint, Game>();
@@ -56,6 +58,7 @@ namespace ACE.Server.WorldObjects
         private static readonly ConcurrentDictionary<uint, int> owedChips = new ConcurrentDictionary<uint, int>();
         private static readonly ConcurrentDictionary<uint, int> owedTokens = new ConcurrentDictionary<uint, int>();
         private static readonly ConcurrentDictionary<uint, int> plaqueDigits = new ConcurrentDictionary<uint, int>();
+        private static readonly ConcurrentDictionary<uint, int> owedKeys = new ConcurrentDictionary<uint, int>();
 
         // =====================================================================
         // Entry point
@@ -84,6 +87,7 @@ namespace ACE.Server.WorldObjects
         {
             PayOwedChips(player);
             PayOwedTokens(player);
+            PayOwedKeys(player);
 
             if (gamesByPlayer.TryGetValue(player.Guid.Full, out var myGame))
             {
@@ -96,7 +100,7 @@ namespace ACE.Server.WorldObjects
 
             if (gamesByDealer.TryGetValue(dealer.Guid.Full, out var other))
             {
-                Say(dealer, $"This table is in use, {player.Name}. Wait your turn.");
+                Say(dealer, $"This table is in use, {player.Name}. Wait your turn.", player);
                 return;
             }
 
@@ -136,7 +140,7 @@ namespace ACE.Server.WorldObjects
             }
             else if (CountChips(player) < Bet)
             {
-                Say(dealer, $"You'll need {Bet} chips to play, {player.Name}.");
+                Say(dealer, $"You'll need {Bet} chips to play, {player.Name}.", player);
                 return;
             }
 
@@ -145,7 +149,7 @@ namespace ACE.Server.WorldObjects
             // claim the seat atomically
             if (!gamesByDealer.TryAdd(dealer.Guid.Full, game))
             {
-                Say(dealer, $"Someone beat you to the seat, {player.Name}.");
+                Say(dealer, $"Someone beat you to the seat, {player.Name}.", player);
                 return;
             }
             if (!gamesByPlayer.TryAdd(player.Guid.Full, game))
@@ -253,6 +257,7 @@ namespace ACE.Server.WorldObjects
                 Say(game.Dealer, $"BLACKJACK! Pays {win} chips.");
                 Companions.OnBlackjackWins(game.Player, game.Dealer, 1);
                 PayTokens(game, 1);
+                RollTreasureKeys(game, 1);
                 Motion(game.Dealer, MotionCommand.ClapHands);
                 PlaySound(game, ACE.Entity.Enum.Sound.RaiseTrait);
                 EndGame(game);
@@ -543,6 +548,7 @@ namespace ACE.Server.WorldObjects
 
             Companions.OnBlackjackWins(game.Player, game.Dealer, wins);
             PayTokens(game, wins);
+            RollTreasureKeys(game, wins);
 
             if (wins > losses)
             {
@@ -728,6 +734,123 @@ namespace ACE.Server.WorldObjects
         }
 
         /// <summary>
+        /// Called from Chest.Open the first time the Treasure Chest is opened after a (re)lock.
+        /// Every create_list row with destination_Type 8 (Treasure) is rolled on its own:
+        /// chance = the row's shade (0.02 = 1 in 50). Leftovers are cleared when the chest resets.
+        /// </summary>
+        public static void FillTreasureChest(Container chest)
+        {
+            var list = chest.Biota.PropertiesCreateList;
+            if (list == null) return;
+
+            foreach (var item in list.Where(x => x.DestinationType == DestinationType.Treasure && x.Shade > 0).ToList())
+            {
+                if (Random.Shared.NextDouble() >= item.Shade)
+                    continue;
+
+                var wo = WorldObjectFactory.CreateNewWorldObject(item.WeenieClassId);
+                if (wo == null) continue;
+
+                if (item.StackSize > 1)
+                    wo.SetStackSize(item.StackSize);
+
+                if (!chest.TryAddToInventory(wo, 0, false, false))
+                    wo.Destroy();
+            }
+
+            // guaranteed: one full workmanship-10 bag of each
+            foreach (var material in TreasureSalvage)
+                AddToChest(chest, MakeSalvageBag(material, 10.0f, 10));
+
+            // guaranteed: 2 different random foolproof salvage bags
+            foreach (var wcid in TreasureFoolproof.OrderBy(_ => Random.Shared.Next()).Take(2))
+                AddToChest(chest, WorldObjectFactory.CreateNewWorldObject(wcid));
+        }
+
+        private static readonly MaterialType[] TreasureSalvage = { MaterialType.Steel, MaterialType.Mahogany, MaterialType.Iron, MaterialType.GreenGarnet };
+
+        // foolproof bags on Sed's server (dupes 36629-36631 left out)
+        private static readonly uint[] TreasureFoolproof =
+        {
+            30094, 30095, 30096, 30097, 30098, 30099, 30100, 30101,
+            30102, 30103, 30104, 30105, 30106, 6502600, 6502601, 6502602,
+            36619, 36620, 36621, 36622, 36623, 36624, 36625, 36626, 36627, 36628, 36636,
+        };
+
+        private static void AddToChest(Container chest, WorldObject wo)
+        {
+            if (wo != null && !chest.TryAddToInventory(wo, 0, false, false))
+                wo.Destroy();
+        }
+
+        /// <summary>Real salvage bag, built the same way as /salvagebag (SalvageBagCommands.cs).</summary>
+        private static WorldObject MakeSalvageBag(MaterialType material, float workmanship, int numItems)
+        {
+            if (!Player.MaterialSalvage.TryGetValue((int)material, out var wcid) || wcid == 0)
+                return null;
+
+            var bag = WorldObjectFactory.CreateNewWorldObject((uint)wcid);
+            if (bag == null) return null;
+
+            bag.Structure = (ushort)(bag.MaxStructure ?? 100);
+            bag.NumItemsInMaterial = numItems;
+            bag.ItemWorkmanship = (int)Math.Round(workmanship * numItems);
+            bag.Name = $"Salvage ({bag.Structure})";
+            return bag;
+        }
+
+        /// <summary>
+        /// 1 in TreasureKeyOdds chance per winning hand to be handed a Treasure Chest Key.
+        /// </summary>
+        private static void RollTreasureKeys(Game game, int wins)
+        {
+            var keys = 0;
+            for (var i = 0; i < wins; i++)
+                if (Random.Shared.Next(TreasureKeyOdds) == 0)
+                    keys++;
+
+            if (keys == 0) return;
+
+            Say(game.Dealer, keys == 1 ? "Lady Luck smiles on you. Take this key." : $"Lady Luck smiles on you. Take these {keys} keys.");
+
+            var player = game.Player;
+            if (player == null)
+            {
+                owedKeys.AddOrUpdate(game.PlayerGuid, keys, (_, v) => v + keys);
+                return;
+            }
+            GiveKeys(player, keys);
+        }
+
+        private static void PayOwedKeys(Player player)
+        {
+            if (owedKeys.TryRemove(player.Guid.Full, out var owed) && owed > 0)
+            {
+                player.SendMessage($"The dealer hands over {owed} Treasure Chest Key{(owed > 1 ? "s" : "")} you were owed.");
+                GiveKeys(player, owed);
+            }
+        }
+
+        private static void GiveKeys(Player player, int amount)
+        {
+            for (var i = 0; i < amount; i++)
+            {
+                var key = WorldObjectFactory.CreateNewWorldObject(TreasureKeyWcid);
+                if (key == null) return;
+
+                if (!player.TryCreateInInventoryWithNetworking(key, out _, true))
+                {
+                    key.Destroy();
+                    var left = amount - i;
+                    owedKeys.AddOrUpdate(player.Guid.Full, left, (_, v) => v + left);
+                    player.SendMessage($"Your pack is full. Use the dealer to collect your {left} Treasure Chest Key{(left > 1 ? "s" : "")}.");
+                    return;
+                }
+                player.SendMessage("You receive a Blackjack Treasure Chest Key!");
+            }
+        }
+
+        /// <summary>
         /// Tops up stacks the player already carries (main pack + side packs) before creating new ones.
         /// Needed because the stock merge in Container.TryAddToInventory only runs on the CustomDM ruleset.
         /// Returns the amount that didn't fit.
@@ -817,9 +940,16 @@ namespace ACE.Server.WorldObjects
             }
         }
 
-        private static void Say(WorldObject dealer, string text)
+        /// <summary>
+        /// Dealer speech goes ONLY to the player at this table (no local chat spam).
+        /// Pass 'to' when there's no game at the table yet (or it's someone else's).
+        /// </summary>
+        private static void Say(WorldObject dealer, string text, Player to = null)
         {
-            dealer.EnqueueBroadcast(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.Speech), SpeechRange);
+            if (to == null && gamesByDealer.TryGetValue(dealer.Guid.Full, out var game))
+                to = game.Player;
+
+            to?.Session?.Network.EnqueueSend(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.Speech));
         }
 
         private static void Motion(WorldObject wo, MotionCommand motion, bool useStance = true)

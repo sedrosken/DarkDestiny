@@ -603,8 +603,9 @@ namespace ACE.Server.WorldObjects
                 w.OwedTokens += earned;
             }
 
+            // dealer says this only to the winning player (no local chat spam)
             if (earned > 0)
-                Say(dealer, $"That's {BlackjackWinsPerToken} more wins, {player.Name}. Here's a little something for some company tonight.");
+                player.Session?.Network.EnqueueSend(new GameMessageHearSpeech($"That's {BlackjackWinsPerToken} more wins, {player.Name}. Here's a little something for some company tonight.", dealer.Name, dealer.Guid.Full, ChatMessageType.Speech));
 
             GiveOwedTokens(player);
             SaveWins();

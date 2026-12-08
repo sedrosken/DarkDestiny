@@ -42,6 +42,8 @@ namespace ACE.Server.WorldObjects
 
         double? CalculatedChestResetInterval = null;
 
+        private bool blackjackFilled;   // Blackjack Treasure Chest: contents already rolled since last reset
+
         /// <summary>
         /// This is the default setup for resetting chests
         /// </summary>
@@ -212,6 +214,13 @@ namespace ACE.Server.WorldObjects
 
         public override void Open(Player player)
         {
+            // Blackjack Treasure Chest: roll its contents once per unlock
+            if (WeenieClassId == Blackjack.TreasureChestWcid && !blackjackFilled)
+            {
+                blackjackFilled = true;
+                Blackjack.FillTreasureChest(this);
+            }
+
             base.Open(player);
 
             if (!ResetMessagePending && !double.IsPositiveInfinity(ChestResetInterval))
@@ -290,6 +299,7 @@ namespace ACE.Server.WorldObjects
             }
 
             ClearUnmanagedInventory();
+            blackjackFilled = false;   // Blackjack Treasure Chest re-rolls on next open
 
             if (IsGenerator)
             {
