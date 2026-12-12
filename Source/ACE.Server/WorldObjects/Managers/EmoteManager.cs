@@ -2042,9 +2042,6 @@ namespace ACE.Server.WorldObjects.Managers
             var vendorSet = GetEmoteSet(EmoteCategory.Vendor, null, vendorType);
             var heartbeatSet = GetEmoteSet(EmoteCategory.Vendor, null, VendorType.Heartbeat);
 
-            // TEMP diagnostic: why does a vendor not speak? null = no set rolled/found, busy = dropped by the busy gate
-            log.Info($"[VENDOR EMOTE] {WorldObject.Name} ({WorldObject.WeenieClassId}) {vendorType}: set={(vendorSet == null ? "null" : $"found/{vendorSet.PropertiesEmoteAction.Count} action(s)")} busy={IsBusy} nested={Nested} target={target?.Name ?? "null"}");
-
             ExecuteEmoteSet(vendorSet, target);
             ExecuteEmoteSet(heartbeatSet, target, true);
         }
