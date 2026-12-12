@@ -305,6 +305,11 @@ namespace ACE.Server.WorldObjects
                 }
             }
 
+            // +1% per joke companion following you -- yours only, never split with the fellowship
+            var companionBonus = (long)Math.Round(m_amount_before_extra * (Companions.GetXpMultiplier(this) - 1.0));
+            if (companionBonus > 0)
+                extraNotSharedAmount += companionBonus;
+
             GrantXP(m_amount, xpType, shareType, xpMessage, extraNotSharedAmount);
 
             if (xpType == XpType.Kill && CurrentLandblock != null)

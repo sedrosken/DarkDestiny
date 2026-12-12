@@ -638,7 +638,7 @@ namespace ACE.Server.WorldObjects
                                 // The client does not seem to send any packets when walk/run is toggled by hitting shift, so unless the player does something else(like turning) we won't find about it.
                                 // To reduce the delay we check the distance the player requested on this packet and toggle walk/run ourselves, this still has a delay compared to the client.
                                 var minterp = PhysicsObj.get_minterp();
-                                if (!IsJumping && !PhysicsObj.TransientState.HasFlag(TransientStateFlags.Sliding) && !IsFirstAutoPosPacketSinceMoveToState && (minterp.RawState.ForwardCommand != (uint)MotionCommand.Ready || minterp.RawState.SideStepCommand != (uint)MotionCommand.Invalid))
+                                if (!IsJumping && CurrentMoveToState?.RawMotionState != null && !PhysicsObj.TransientState.HasFlag(TransientStateFlags.Sliding) && !IsFirstAutoPosPacketSinceMoveToState && (minterp.RawState.ForwardCommand != (uint)MotionCommand.Ready || minterp.RawState.SideStepCommand != (uint)MotionCommand.Invalid))
                                 {
                                     var isRunning = CheckIsRunning();
                                     var isForward = minterp.RawState.ForwardCommand != (uint)MotionCommand.WalkBackwards;

@@ -38,7 +38,7 @@ namespace ACE.Server.WorldObjects
         public const uint NpcWcid = 9871114;                                 // the NPC that sells them
         public static readonly uint[] CompanionWcids = { 9871111, 9871112, 9871113 };   // random pick each purchase
         public const uint PriceWcid = 20630;                                 // Trade Note (250,000)
-        public const int Price = 10;
+        public const int Price = 1;
         public const uint TokenWcid = 9871115;                               // Token of Companionship -- hand to the NPC for a free one
         public const int BlackjackWinsPerToken = 20;                         // dealer hands out a token every N winning hands
 
@@ -64,7 +64,6 @@ namespace ACE.Server.WorldObjects
         private const double TickSeconds = 2.0;
         private const float RewarpDistance = 40f;            // further than this from owner -> respawn at owner
         private const float SpeechRange = 20f;
-        public const double GiftCooldownSeconds = 60 * 60;   // must own a companion this long before gifting it
 
         private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -78,8 +77,6 @@ namespace ACE.Server.WorldObjects
             public List<double> OutfitShades { get; set; }        // Shade per piece (0-1)
             [System.Text.Json.Serialization.JsonIgnore]
             public Companion Live;
-            [System.Text.Json.Serialization.JsonIgnore]
-            public bool GiftPending;
         }
 
         private class State
@@ -122,7 +119,7 @@ namespace ACE.Server.WorldObjects
                 () => new ActionChain(player, () => TryBuy(player, item)).EnqueueChain(),
                 () => { });
 
-            if (!player.ConfirmationManager.EnqueueSend(confirm, $"Spend {Price} MMD notes for some company?"))
+            if (!player.ConfirmationManager.EnqueueSend(confirm, $"Spend {Price} MMD note{(Price == 1 ? "" : "s")} for some company?"))
                 player.SendMessage("Answer your other open question first, then try again.");
 
             return true;
@@ -141,7 +138,7 @@ namespace ACE.Server.WorldObjects
             if (player.GetNumInventoryItemsOfWCID(PriceWcid, true) < Price
                 || !player.TryConsumeFromInventoryWithNetworking(PriceWcid, Price))
             {
-                Say(npc, $"Come back when you've got {Price} MMD notes, sweetie.");
+                Say(npc, $"Come back when you've got {Price} MMD note{(Price == 1 ? "" : "s")}, sweetie.");
                 return;
             }
 
@@ -232,6 +229,26 @@ namespace ACE.Server.WorldObjects
             StartLoop(player, 5.0);   // let the player finish entering the world first
         }
 
+        /// <summary>Called from Player.LogOut_Inner -- removes the live companions (saved entries stay).</summary>
+        public static void OnLogout(Player player)
+        {
+            if (!states.TryGetValue(player.Guid.Full, out var state))
+                return;
+
+            List<Companion> live;
+            lock (state)
+            {
+                state.LoopGen++;   // stops the follow/respawn loop
+                live = state.Entries.Where(e => e.Live != null).Select(e => e.Live).ToList();
+                foreach (var e in state.Entries)
+                    e.Live = null;
+            }
+
+            foreach (var c in live)
+                if (!c.IsDestroyed)
+                    c.Destroy();
+        }
+
         private static void StartLoop(Player player, double firstDelay = TickSeconds)
         {
             var state = states.GetOrAdd(player.Guid.Full, _ => new State());
@@ -319,138 +336,23 @@ namespace ACE.Server.WorldObjects
         }
 
         // =====================================================================
-        // Gifting: /giftcompanion <player>  (hands a LIVE companion + its remaining time to someone else)
+        // XP bonus: +1% per companion following the player
         // =====================================================================
 
-        /// <summary>
-        /// Gifts the companion the giver has selected (falls back to the one with the most time left).
-        /// Recipient must be online; no yes/no -- they can't refuse. Remaining time carries over; the recipient
-        /// is the one robbed when it expires.
-        /// </summary>
-        public static void TryGift(Player giver, string targetName)
+        public const double XpBonusPerCompanion = 0.01;
+
+        /// <summary>Called from Player.EarnXP. 1.0 + 1% per companion this player has.</summary>
+        public static double GetXpMultiplier(Player player)
         {
             EnsureLoaded();
 
-            if (!states.TryGetValue(giver.Guid.Full, out var gState))
-            {
-                giver.SendMessage("You don't have any companions to give away.");
-                return;
-            }
+            if (!states.TryGetValue(player.Guid.Full, out var state))
+                return 1.0;
 
-            var recipient = PlayerManager.GetOnlinePlayer(targetName);
-            if (recipient == null)
-            {
-                giver.SendMessage($"{targetName} is not online.");
-                return;
-            }
-            if (recipient == giver)
-            {
-                giver.SendMessage("You can't gift a companion to yourself.");
-                return;
-            }
+            int count;
+            lock (state) count = state.Entries.Count;
 
-            Entry entry;
-            lock (gState)
-            {
-                var available = gState.Entries.Where(e => !e.GiftPending).ToList();
-                if (available.Count == 0)
-                {
-                    giver.SendMessage(gState.Entries.Count == 0
-                        ? "You don't have any companions to give away."
-                        : "That companion is already on its way to someone.");
-                    return;
-                }
-
-                var now = Time.GetUnixTime();
-                var selected = giver.CurrentAppraisalTarget;
-                var picked = available.FirstOrDefault(e => e.Live != null && selected.HasValue && e.Live.Guid.Full == selected.Value);
-
-                if (picked != null)
-                {
-                    var wait = GiftWait(picked, now);
-                    if (wait > 0)
-                    {
-                        giver.SendMessage($"You have to keep {picked.Live.Name} for at least an hour before gifting her. ({FormatTime(wait)} to go)");
-                        return;
-                    }
-                    entry = picked;
-                }
-                else
-                {
-                    var ready = available.Where(e => GiftWait(e, now) <= 0).ToList();
-                    if (ready.Count == 0)
-                    {
-                        var soonest = available.Min(e => GiftWait(e, now));
-                        giver.SendMessage($"You have to keep a companion for at least an hour before gifting it. ({FormatTime(soonest)} to go)");
-                        return;
-                    }
-                    entry = ready.OrderByDescending(e => e.ExpiresAt).First();
-                }
-
-                entry.GiftPending = true;
-            }
-
-            // no asking -- it just shows up (runs on the recipient's landblock)
-            new ActionChain(recipient, () => AcceptGift(giver, recipient, entry)).EnqueueChain();
-        }
-
-        private static void AcceptGift(Player giver, Player recipient, Entry entry)
-        {
-            var gState = states.GetOrAdd(giver.Guid.Full, _ => new State());
-            var rState = states.GetOrAdd(recipient.Guid.Full, _ => new State());
-
-            lock (rState)
-            {
-                if (rState.Entries.Count >= MaxPerPlayer)
-                {
-                    entry.GiftPending = false;
-                    giver.SendMessage($"{recipient.Name} already has {MaxPerPlayer} companions and can't take any more.");
-                    return;
-                }
-            }
-
-            // still the giver's? (could have expired while the question was open)
-            lock (gState)
-            {
-                if (!gState.Entries.Remove(entry))
-                {
-                    giver.SendMessage("That companion isn't available anymore.");
-                    return;
-                }
-            }
-
-            entry.GiftPending = false;
-            entry.AcquiredAt = Time.GetUnixTime();   // new owner's 1-hour hold starts now
-            var name = entry.Live?.Name ?? "companion";
-
-            var old = entry.Live;
-            entry.Live = null;
-            if (old != null && !old.IsDestroyed)
-                new ActionChain(old, () => { if (!old.IsDestroyed) old.Destroy(); }).EnqueueChain();   // on its own landblock
-
-            lock (rState) rState.Entries.Add(entry);
-            Save();
-
-            Spawn(recipient, entry);
-            StartLoop(recipient);
-
-            giver.SendMessage($"Your {name} has gone off with {recipient.Name}.");
-            recipient.SendMessage($"{giver.Name} gave you a {name}. ({TimeLeft(entry)} left)");
-        }
-
-        private static string TimeLeft(Entry e) => FormatTime(e.ExpiresAt - Time.GetUnixTime());
-
-        /// <summary>Seconds until this companion can be gifted (0 or less = ready).</summary>
-        private static double GiftWait(Entry e, double now)
-        {
-            var acquired = e.AcquiredAt > 0 ? e.AcquiredAt : e.ExpiresAt - LifetimeSeconds;   // old saves: use purchase time
-            return acquired + GiftCooldownSeconds - now;
-        }
-
-        private static string FormatTime(double secs)
-        {
-            var t = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(secs)));
-            return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{Math.Max(1, (int)Math.Ceiling(t.TotalMinutes))}m";
+            return 1.0 + count * XpBonusPerCompanion;
         }
 
         // =====================================================================
@@ -477,12 +379,10 @@ namespace ACE.Server.WorldObjects
             Entry entry;
             lock (state)
             {
-                var available = state.Entries.Where(e => !e.GiftPending).ToList();
+                var available = state.Entries.ToList();
                 if (available.Count == 0)
                 {
-                    player.SendMessage(state.Entries.Count == 0
-                        ? "You don't have any companions to dismiss."
-                        : "That companion is already on her way to someone else.");
+                    player.SendMessage("You don't have any companions to dismiss.");
                     return;
                 }
 
@@ -548,7 +448,7 @@ namespace ACE.Server.WorldObjects
 
             c.Home = new Position(c.Location);
             c.Attackable = true;
-            c.PlayerKillerStatus = PlayerKillerStatus.Creature;
+            c.PlayerKillerStatus = PlayerKillerStatus.NPK;   // same as normal monsters (Creature/Trap blocks NPK players from hitting her)
             c.Tolerance = Tolerance.Target;      // locked onto the dismisser -- won't go after bystanders
             c.NoCorpse = true;                   // no corpse / no loot
             c.TimeToRot = -1;
@@ -605,7 +505,7 @@ namespace ACE.Server.WorldObjects
 
             // dealer says this only to the winning player (no local chat spam)
             if (earned > 0)
-                player.Session?.Network.EnqueueSend(new GameMessageHearSpeech($"That's {BlackjackWinsPerToken} more wins, {player.Name}. Here's a little something for some company tonight.", dealer.Name, dealer.Guid.Full, ChatMessageType.Speech));
+                player.Session?.Network.EnqueueSend(new GameMessageHearSpeech($"That's {BlackjackWinsPerToken} more wins, {player.Name}. Here's a little something for some company tonight.", dealer.Name, dealer.Guid.Full, ChatMessageType.x1B));
 
             GiveOwedTokens(player);
             SaveWins();

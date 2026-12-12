@@ -26,7 +26,10 @@ namespace ACE.Server.Network.Structure
         public bool Contact;                // verify: contact (indicates if player is on ground), or sticky bit?
         public bool StandingLongJump;
 
-        public MoveToState() { }
+        public MoveToState()
+        {
+            RawMotionState = new RawMotionState(); // default is non-null; was null until first client MoveToState packet
+        }
 
         public MoveToState(WorldObject wo, BinaryReader reader)
         {

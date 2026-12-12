@@ -54,6 +54,7 @@ namespace ACE.Server
             // Add alongside line 52-53 in Main(), before any network/engine init
             TaskScheduler.UnobservedTaskException += (sender, e) =>
             {
+                try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "crash.log"), $"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss} UNOBSERVED TASK EXCEPTION ==={Environment.NewLine}{e.Exception}{Environment.NewLine}"); } catch { }
                 log.Error("Unobserved task exception", e.Exception);
                 LogManager.Flush(5000);
                 e.SetObserved();
@@ -365,14 +366,18 @@ namespace ACE.Server
         // ACE.Server/Program.cs, line 357
         private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            log.Error(e.ExceptionObject);
+            // LogManager.Flush only flushes IFlushable/buffering appenders. The async forwarder
+            // queues events on a background thread and the process dies right after this handler,
+            // so the log4net entry is usually lost. Write synchronously, bypassing log4net.
+            try
+            {
+                var msg = $"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss} UNHANDLED EXCEPTION (terminating={e.IsTerminating}) ==={Environment.NewLine}{e.ExceptionObject}{Environment.NewLine}";
+                File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "crash.log"), msg);
+            }
+            catch { }
 
-            // The RollingFileAppender is wrapped in Log4Net.Async.AsyncForwardingAppender,
-            // which buffers writes on a background thread. On a fatal exception the process
-            // terminates immediately after this handler returns, so without an explicit
-            // flush the queued event never reaches the file - only the CLR's own stderr
-            // crash dump (which you see in console) gets written in time.
-            LogManager.Flush(5000);
+            // Best effort: still try log4net too
+            try { log.Error(e.ExceptionObject); LogManager.Flush(5000); } catch { }
         }
 
         private static void OnProcessExit(object sender, EventArgs e)

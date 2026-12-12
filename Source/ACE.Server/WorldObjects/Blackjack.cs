@@ -949,7 +949,7 @@ namespace ACE.Server.WorldObjects
             if (to == null && gamesByDealer.TryGetValue(dealer.Guid.Full, out var game))
                 to = game.Player;
 
-            to?.Session?.Network.EnqueueSend(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.Speech));
+            to?.Session?.Network.EnqueueSend(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.x1B));
         }
 
         private static void Motion(WorldObject wo, MotionCommand motion, bool useStance = true)
