@@ -1108,7 +1108,6 @@ namespace ACE.Server.WorldObjects
                 if (distSquared <= rangeSquared)
                 {
                     creature.EmoteManager.OnHearChat(this, message);
-                    AiNpcManager.OnHearChat(creature, this, message);
                 }
             }
         }
