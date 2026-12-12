@@ -36,16 +36,33 @@ namespace ACE.Server.WorldObjects
         // index = SetCrystalType (1-11), value = number of equipped items with that crystal
         private readonly int[] setCrystalCounts = new int[SetCrystalMaxSetType + 1];
 
-        private void AddItemToSetCrystalCache(WorldObject wo)
+        /// <summary>
+        /// Weenie-defined Dedication gear (e.g. Home Guard) uses PropertyInt.EquipmentSetId = 30 instead of a crystal.
+        /// </summary>
+        public const int DedicationEquipmentSetId = (int)EquipmentSet.SocietyArmor;
+
+        /// <summary>
+        /// Crystal type an item counts toward: its imbued SetCrystal, else Ascetic (Dedication) if the weenie carries the Dedication
+        /// equipment set. One count per item, so a piece with both never double counts.
+        /// </summary>
+        public static SetCrystalType GetSetCrystalTypeOf(WorldObject wo)
         {
             var type = wo.GetProperty(PropertyInt.SetCrystal) ?? 0;
+            if (type == 0 && (wo.GetProperty(PropertyInt.EquipmentSetId) ?? 0) == DedicationEquipmentSetId)
+                return SetCrystalType.Ascetic;
+            return (SetCrystalType)type;
+        }
+
+        private void AddItemToSetCrystalCache(WorldObject wo)
+        {
+            var type = (int)GetSetCrystalTypeOf(wo);
             if (type >= 1 && type <= SetCrystalMaxSetType)
                 setCrystalCounts[type]++;
         }
 
         private void RemoveItemFromSetCrystalCache(WorldObject wo)
         {
-            var type = wo.GetProperty(PropertyInt.SetCrystal) ?? 0;
+            var type = (int)GetSetCrystalTypeOf(wo);
             if (type >= 1 && type <= SetCrystalMaxSetType && setCrystalCounts[type] > 0)
                 setCrystalCounts[type]--;
         }
@@ -334,7 +351,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void OnSetCrystalItemEquipChanged(WorldObject item)
         {
-            var type = (SetCrystalType)(item.GetProperty(PropertyInt.SetCrystal) ?? 0);
+            var type = GetSetCrystalTypeOf(item);
 
             var setName = GetSetName(type);
             if (setName == null)
