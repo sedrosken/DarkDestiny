@@ -106,6 +106,15 @@ namespace ACE.Server.Entity
             if (target.Workmanship == null)
                 return $"The {source.Name} can only be applied to loot-generated items.";
 
+            if (type == SetCrystalType.Ascetic)
+            {
+                var currentSet = target.EquipmentSetId;
+                if (currentSet == EquipmentSet.SocietyArmor)
+                    return $"The {target.NameWithMaterial} is already part of the Dedication set.";
+                if (currentSet != null)
+                    return $"The {target.NameWithMaterial} already belongs to an equipment set and can't take a {Creature.GetSetCrystalName(type)}.";
+            }
+
             var existing = (SetCrystalType)(target.GetProperty(PropertyInt.SetCrystal) ?? 0);
             if (existing != SetCrystalType.None)
                 return $"The {target.NameWithMaterial} is already imbued with a {Creature.GetSetCrystalName(existing)}.";
@@ -227,6 +236,10 @@ namespace ACE.Server.Entity
         private static void ApplyCrystal(Player player, SetCrystalType type, WorldObject target)
         {
             target.SetProperty(PropertyInt.SetCrystal, (int)type);
+
+            // Dedication is the dat equipment set 30 (same as the Home Guard weenies), so it is counted and applied by the standard set code
+            if (type == SetCrystalType.Ascetic)
+                target.EquipmentSetId = EquipmentSet.SocietyArmor;
 
             if (type == SetCrystalType.HeroicGuardian)
             {

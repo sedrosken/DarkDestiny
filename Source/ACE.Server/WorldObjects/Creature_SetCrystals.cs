@@ -36,33 +36,16 @@ namespace ACE.Server.WorldObjects
         // index = SetCrystalType (1-11), value = number of equipped items with that crystal
         private readonly int[] setCrystalCounts = new int[SetCrystalMaxSetType + 1];
 
-        /// <summary>
-        /// Weenie-defined Dedication gear (e.g. Home Guard) uses PropertyInt.EquipmentSetId = 30 instead of a crystal.
-        /// </summary>
-        public const int DedicationEquipmentSetId = (int)EquipmentSet.SocietyArmor;
-
-        /// <summary>
-        /// Crystal type an item counts toward: its imbued SetCrystal, else Ascetic (Dedication) if the weenie carries the Dedication
-        /// equipment set. One count per item, so a piece with both never double counts.
-        /// </summary>
-        public static SetCrystalType GetSetCrystalTypeOf(WorldObject wo)
-        {
-            var type = wo.GetProperty(PropertyInt.SetCrystal) ?? 0;
-            if (type == 0 && (wo.GetProperty(PropertyInt.EquipmentSetId) ?? 0) == DedicationEquipmentSetId)
-                return SetCrystalType.Ascetic;
-            return (SetCrystalType)type;
-        }
-
         private void AddItemToSetCrystalCache(WorldObject wo)
         {
-            var type = (int)GetSetCrystalTypeOf(wo);
+            var type = wo.GetProperty(PropertyInt.SetCrystal) ?? 0;
             if (type >= 1 && type <= SetCrystalMaxSetType)
                 setCrystalCounts[type]++;
         }
 
         private void RemoveItemFromSetCrystalCache(WorldObject wo)
         {
-            var type = (int)GetSetCrystalTypeOf(wo);
+            var type = wo.GetProperty(PropertyInt.SetCrystal) ?? 0;
             if (type >= 1 && type <= SetCrystalMaxSetType && setCrystalCounts[type] > 0)
                 setCrystalCounts[type]--;
         }
@@ -121,7 +104,7 @@ namespace ACE.Server.WorldObjects
                 case SetCrystalType.Wizard: return $"Wise Set: +Focus, Self, Mana Conversion, Maximum Mana, % Mana Regeneration ({tiers}). 6 pieces: +10% Magic Absorb.";
                 case SetCrystalType.Sorcerer: return $"Adept Set: +Creature Enchantment, Item Enchantment, Life Magic, War Magic ({tiers}). 6 pieces: +1 Spell Chain target.";
                 case SetCrystalType.Marksman: return $"Archer's Set: +Bow, Crossbow, Thrown Weapons, Assess Person ({tiers}). 6 pieces: +1 Arrow Split target.";
-                case SetCrystalType.Ascetic: return "Dedication Set: +Strength, Endurance, Coordination, Quickness, Focus, Self (Set 2: +3, Set 3: +6, Set 4: +9, Set 5: +12, Set 6: +15, Set 7: +18, Set 8: +21, Set 9: +24).";
+                case SetCrystalType.Ascetic: return "Dedication Set: +Strength, Endurance, Coordination, Quickness, Focus, Self (Set 2: +3, Set 4: +9, Set 6: +15, Set 8: +21, Set 9: +24).";
                 case SetCrystalType.Acrobat: return $"Dexterous Set: +Coordination, Quickness, Jump, Maximum Stamina, % Stamina Regeneration ({tiers}). 6 pieces: +5% to all crafting interactions.";
                 case SetCrystalType.Titan: return $"Hearty Set: +Endurance, Strength, Healing, Maximum Health, % Health Regeneration ({tiers}). 6 pieces: +20% Burden Bearing.";
                 case SetCrystalType.Warrior: return $"Soldier's Set: +Axe, Mace, Spear, Sword, Dirty Fighting, Recklessness, Shield ({tiers}). 6 pieces: +1 Cleave target.";
@@ -245,7 +228,8 @@ namespace ACE.Server.WorldObjects
             if (!(this is Player))
                 return 0;
 
-            var total = GetSetCrystalAmount(SetCrystalType.Ascetic);
+            // Ascetic (Dedication) is applied through the dat spell set (EquipmentSetId 30), not computed here
+            var total = 0;
 
             switch (attribute)
             {
@@ -351,7 +335,10 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void OnSetCrystalItemEquipChanged(WorldObject item)
         {
-            var type = GetSetCrystalTypeOf(item);
+            var type = (SetCrystalType)(item.GetProperty(PropertyInt.SetCrystal) ?? 0);
+
+            if (type == SetCrystalType.Ascetic)
+                return; // Dedication is the dat equipment set (EquipmentSetId 30): the standard set code handles spells and messages
 
             var setName = GetSetName(type);
             if (setName == null)

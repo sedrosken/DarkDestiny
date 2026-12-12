@@ -394,7 +394,7 @@ namespace ACE.Server.WorldObjects
                 SendEffectiveCarryingCapacityAugs();
 
             // Prestige set crystals: refresh panels + report the set's piece count
-            if (item != null && GetSetCrystalTypeOf(item) != SetCrystalType.None)
+            if (item != null && item.GetProperty(PropertyInt.SetCrystal) != null)
                 OnSetCrystalItemEquipChanged(item);
 
             return true;
@@ -536,7 +536,7 @@ namespace ACE.Server.WorldObjects
                 SendEffectiveCarryingCapacityAugs();
 
             // Prestige set crystals: refresh panels + report the set's piece count
-            if (item != null && GetSetCrystalTypeOf(item) != SetCrystalType.None)
+            if (item != null && item.GetProperty(PropertyInt.SetCrystal) != null)
                 OnSetCrystalItemEquipChanged(item);
 
             return true;
