@@ -261,7 +261,7 @@ namespace ACE.Server.Managers
 
                 // tinkering skill must be trained (custom: foolproof bags usable by anyone)
                 if (skill.AdvancementClass < SkillAdvancementClass.Trained && Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.CustomDM
-                    && !foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId))
+                    && !IsFoolproof(tool.WeenieClassId))
                 {
                     player.Session.Network.EnqueueSend(new GameMessageSystemChat($"You are not trained in {skill.Skill.ToSentence()}.", ChatMessageType.Broadcast));
                     return null;
@@ -292,7 +292,7 @@ namespace ACE.Server.Managers
                 successChance = Math.Min(1.0, successChance + player.GetSetCrystalCraftingBonus());
 
                 // todo: remove this once foolproof salvage recipes are updated
-                if (foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId) || (tool.WeenieClassId >= 6502600 && tool.WeenieClassId <= 6502602)) // 6502600-6502602: custom Turquoise, Obsidian, Green Jade
+                if (IsFoolproof(tool.WeenieClassId))
                     successChance = 1.0;
 
                 return successChance;
@@ -2471,6 +2471,16 @@ namespace ACE.Server.Managers
             WeenieClassName.W_MATERIALACE36635FOOLPROOFYELLOWTOPAZ,
             WeenieClassName.W_MATERIALACE36636FOOLPROOFZIRCON,
         };
+
+        private static bool IsFoolproof(uint wcid)
+        {
+            // custom Turquoise, Obsidian, Green Jade
+            if (wcid >= 6502600 && wcid <= 6502602)
+                return true;
+
+            // WeenieClassName is a ushort, so range check before casting to avoid wraparound
+            return wcid <= ushort.MaxValue && foolproofTinkers.Contains((WeenieClassName)wcid);
+        }
     }
 
     public static class RecipeExtensions
