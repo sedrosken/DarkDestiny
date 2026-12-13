@@ -6,6 +6,11 @@
           "Index": "0x0000000E",
           "ModelId": "0x01004D96",
           "CloTextureEffects": []
+        },
+        {
+          "Index": "0x0000000F",
+          "ModelId": "0x010001EC",
+          "CloTextureEffects": []
         }
       ]
     },
@@ -14,6 +19,11 @@
         {
           "Index": "0x0000000E",
           "ModelId": "0x01004D96",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x0000000F",
+          "ModelId": "0x010001EC",
           "CloTextureEffects": []
         }
       ]

@@ -1732,9 +1732,21 @@ namespace ACE.Server.WorldObjects
             // to despawn. The only things that remove a pet are logging off (handled above,
             // when the owner's PhysicsObj goes null) and unsummoning it.
 
-            if (!IsMoving && dist > MinDistance)
+            // left far behind (ran off, got stuck on terrain): warp back instead of standing there
+            if (dist > PetWarpDistance)
+            {
+                PetWarpToOwner(P_PetOwner);
+                return;
+            }
+
+            if (!IsMoving && dist > FollowRestartDistance)
                 StartFollow();
         }
+
+        // passive followers stop right next to the owner (cylinder distance = gap between the two bodies)
+        private const float FollowStopDistance = 0.3f;
+        // ...and start walking again once the gap grows past this (a little slack so it doesn't jitter)
+        private const float FollowRestartDistance = 1.0f;
 
         // if the passive pet is between min-max distance to owner,
         // it will turn and start running torwards its owner
@@ -1771,7 +1783,7 @@ namespace ACE.Server.WorldObjects
             var motion = new Motion(this, target, MovementType.MoveToObject);
 
             motion.MoveToParameters.MovementParameters |= MovementParams.CanCharge;
-            motion.MoveToParameters.DistanceToObject = MinDistance;
+            motion.MoveToParameters.DistanceToObject = FollowStopDistance;
             motion.MoveToParameters.WalkRunThreshold = 0.0f;
             motion.MoveToParameters.Speed = speed;
 
@@ -1805,9 +1817,8 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            if (status != WeenieError.None)
-                return;
-
+            // a failed/cancelled MoveTo (owner ran out of range, path blocked...) must also clear IsMoving,
+            // otherwise SlowTick never restarts the follow and the pet just stands there
             OnMovementStopped();
         }
 

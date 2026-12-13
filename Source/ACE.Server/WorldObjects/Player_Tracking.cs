@@ -64,6 +64,8 @@ namespace ACE.Server.WorldObjects
             if(worldObject is Player player && player.IsSneaking)
                 Session.Network.EnqueueSend(new GameMessageScript(player.Guid, PlayScript.SneakingBegin)); // Show the player as half-translucent
 
+            LuminaryGlowOnTrack(this, worldObject);   // Luminary look kit glow (Player_LuminaryGlow.cs)
+
             //Console.WriteLine($"Player {Name} - TrackObject({worldObject.Name})");
 
             // add creature equipped objects / wielded items

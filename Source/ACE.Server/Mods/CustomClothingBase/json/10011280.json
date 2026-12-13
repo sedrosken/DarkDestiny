@@ -1,0 +1,38 @@
+{
+  "clothingBaseEffects": {
+    "0x2001b47": {
+      "cloObjectEffects": [
+        {
+          "index": 0,
+          "modelId": "0x10022D4",
+          "cloTextureEffects": [
+            {
+              "OldTexture": "0x05001cf1",
+              "NewTexture": "0x050018bb"
+            },
+            {
+              "OldTexture": "0x05000e18",
+              "NewTexture": "0x050018bb"
+            },
+            {
+              "OldTexture": "0x05000e18",
+              "NewTexture": "0x050018bb"
+            },
+            {
+              "OldTexture": "0x05000e18",
+              "NewTexture": "0x050018bb"
+            }
+
+          ]
+        }
+      ]
+    }
+  },
+  "clothingSubPalEffects": {
+    "39": {
+      "icon": 0,
+      "cloSubPalettes": []
+    }
+  },
+  "id": "0x10011280"
+}

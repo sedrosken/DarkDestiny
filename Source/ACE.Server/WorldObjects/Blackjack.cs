@@ -25,6 +25,14 @@ namespace ACE.Server.WorldObjects
         public const uint DealerWcid      = 9871095;
         public const uint HitLeverWcid    = 9871096;
         public const uint StandButtonWcid = 9871097;
+
+        // Duel Desk table: the desk shows the cards; its Hit (green) / Stand (red) buttons are spawned onto it by the server
+        public const uint DeskWcid        = 9871280;
+        public const uint DeskHitWcid     = 9871281;
+        public const uint DeskStandWcid   = 9871282;
+        private const uint SlotBlankBase   = 0x0500F174;   // blank slot SurfaceTextures (DuelDeskBuild): 0-1 left screen tens/ones (hand 1), 2-3 right screen (split hand)
+        private const int DeskSlots = 4;
+        private static readonly ConcurrentDictionary<uint, int[]> deskSlots = new ConcurrentDictionary<uint, int[]>();
         public const uint ChipWcid        = 9871098;
         public const uint ChipPouchWcid   = 9871101;
         public const uint WinTokenWcid    = 9871191;   // Win Token: 1 per winning hand (free hand included)
@@ -74,6 +82,8 @@ namespace ACE.Server.WorldObjects
                 case DealerWcid:      OnDealerUse(player, item); return true;
                 case HitLeverWcid:    OnControlUse(player, item, true); return true;
                 case StandButtonWcid: OnControlUse(player, item, false); return true;
+                case DeskHitWcid:     OnControlUse(player, item, true); return true;
+                case DeskStandWcid:   OnControlUse(player, item, false); return true;
                 case ChipPouchWcid:   OpenPouch(player, item); return true;
                 default: return false;
             }
@@ -635,6 +645,16 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public static void AddPlaqueTexture(WorldObject wo, ACE.Entity.ObjDesc objDesc)
         {
+            if (wo.WeenieClassId == DeskWcid)
+            {
+                // Duel Desk screens: each digit slot has its own blank texture on part 0 -> swap it for the green plaque digit
+                if (!deskSlots.TryGetValue(wo.Guid.Full, out var slots)) return;
+                for (int k = 0; k < slots.Length; k++)
+                    if (slots[k] >= 0)
+                        objDesc.TextureChanges.Add(new PropertiesTextureMap { PartIndex = 0, OldTexture = SlotBlankBase + (uint)k, NewTexture = DigitZeroTexture + (uint)Math.Clamp(slots[k], 0, 9) });
+                return;
+            }
+
             if (!IsPlaque(wo.WeenieClassId)) return;
 
             plaqueDigits.TryGetValue(wo.Guid.Full, out var digit);   // defaults to 0
@@ -654,6 +674,12 @@ namespace ACE.Server.WorldObjects
 
             foreach (var wo in landblock.GetWorldObjectsForPhysicsHandling())
             {
+                if (wo.WeenieClassId == DeskWcid && wo.Location.DistanceTo(game.Dealer.Location) <= ControlRange)
+                {
+                    UpdateDesk(wo, game);
+                    continue;
+                }
+
                 if (!IsPlaque(wo.WeenieClassId) || wo.Location.DistanceTo(game.Dealer.Location) > ControlRange)
                     continue;
 
@@ -671,6 +697,65 @@ namespace ACE.Server.WorldObjects
 
                 plaqueDigits[wo.Guid.Full] = digit;
                 wo.EnqueueBroadcastUpdateObject();
+            }
+        }
+
+        /// <summary>
+        /// Duel Desk: left screen = first hand total, right screen = split hand total (big green digits, tens blank under 10).
+        /// Numbers stay up until the next hand changes them.
+        /// </summary>
+        private static void UpdateDesk(WorldObject desk, Game game)
+        {
+            var slots = new int[DeskSlots];
+            for (int k = 0; k < slots.Length; k++) slots[k] = -1;
+
+            for (int h = 0; h < 2 && h < game.Hands.Count; h++)
+            {
+                var total = Total(game.Hands[h].Cards);
+                if (total >= 10) slots[h * 2] = total / 10 % 10;
+                slots[h * 2 + 1] = total % 10;
+            }
+
+            if (deskSlots.TryGetValue(desk.Guid.Full, out var old) && old.SequenceEqual(slots))
+                return;
+
+            deskSlots[desk.Guid.Full] = slots;
+            desk.EnqueueBroadcastUpdateObject();
+        }
+
+        /// <summary>
+        /// Called from Landblock.AddWorldObjectInternal for every object: a Duel Desk gets its Hit/Stand buttons.
+        /// The button models are built in desk coordinates, so they sit at the desk's exact position.
+        /// </summary>
+        public static void OnObjectAdded(WorldObject wo)
+        {
+            if (wo.WeenieClassId != DeskWcid) return;
+
+            var chain = new ActionChain();
+            chain.AddDelaySeconds(2.0);   // let the landblock finish loading first
+            chain.AddAction(wo, () => SpawnDeskButtons(wo));
+            chain.EnqueueChain();
+        }
+
+        private static void SpawnDeskButtons(WorldObject desk)
+        {
+            var landblock = desk.CurrentLandblock;
+            if (landblock == null || desk.Location == null) return;
+
+            foreach (var wcid in new[] { DeskHitWcid, DeskStandWcid })
+            {
+                if (landblock.GetWorldObjectsForPhysicsHandling().Any(o => o.WeenieClassId == wcid && o.Location != null && o.Location.DistanceTo(desk.Location) < 0.1f))
+                    continue;   // already there
+
+                var button = WorldObjectFactory.CreateNewWorldObject(wcid);
+                if (button == null) continue;
+
+                button.Location = new ACE.Entity.Position(desk.Location);
+                // enter_world places objects with collision "slide": without these the buttons get pushed off the desk spot
+                button.Ethereal = true;
+                button.IgnoreCollisions = true;
+                if (!button.EnterWorld())
+                    button.Destroy();
             }
         }
 

@@ -421,6 +421,7 @@ namespace ACE.Server.WorldObjects
                 EnqueueBroadcast(new GameMessageParentEvent(this, worldObject));
 
             EnqueueBroadcast(new GameMessageObjDescEvent(this));
+            (this as Player)?.UpdateLuminaryGlow(worldObject);   // Luminary look kit glow (Player_LuminaryGlow.cs)
 
             // Notify viewers in the area that we've equipped the item
             EnqueueActionBroadcast(p => p.TrackEquippedObject(this, worldObject));
@@ -502,6 +503,7 @@ namespace ACE.Server.WorldObjects
                 EnqueueBroadcast(false, new GameMessageSound(Guid, Sound.UnwieldObject));
 
             EnqueueBroadcast(new GameMessageObjDescEvent(this));
+            (this as Player)?.UpdateLuminaryGlow(worldObject);   // Luminary look kit glow (Player_LuminaryGlow.cs)
 
             if (!droppingToLandscapeOrCorpse) // If this is sent when adding to corpse the item will be invisible in the loot window for a bit.
             {

@@ -259,8 +259,9 @@ namespace ACE.Server.Managers
 
                 var skill = player.GetCreatureSkill(recipeSkill);
 
-                // tinkering skill must be trained
-                if (skill.AdvancementClass < SkillAdvancementClass.Trained && Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.CustomDM)
+                // tinkering skill must be trained (custom: foolproof bags usable by anyone)
+                if (skill.AdvancementClass < SkillAdvancementClass.Trained && Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.CustomDM
+                    && !foolproofTinkers.Contains((WeenieClassName)tool.WeenieClassId))
                 {
                     player.Session.Network.EnqueueSend(new GameMessageSystemChat($"You are not trained in {skill.Skill.ToSentence()}.", ChatMessageType.Broadcast));
                     return null;

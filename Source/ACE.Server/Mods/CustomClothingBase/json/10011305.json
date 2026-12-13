@@ -1,0 +1,44 @@
+{
+  "Name": "Mech Wings",
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x0100F108",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x0100F108",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001B2A": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x0100F120",
+          "CloTextureEffects": []
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "9999": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [],
+          "PaletteSet": "0x0F00021F"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011305"
+}

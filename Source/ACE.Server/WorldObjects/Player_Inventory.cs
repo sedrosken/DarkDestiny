@@ -2173,6 +2173,10 @@ namespace ACE.Server.WorldObjects
                         Session.Network.EnqueueSend(new GameMessageSound(Guid, Sound.WieldObject));
                 }
 
+                // custom: body-look weapon (armblade) moved between hands -> resend body look so the arm swaps
+                if (item.IsBodyLookWeapon)
+                    EnqueueBroadcast(new GameMessageObjDescEvent(this));
+
                 // perform stance swapping if necessary
                 TryShuffleStance(wieldedLocation);
 

@@ -1300,6 +1300,8 @@ namespace ACE.Server.Entity
             // broadcast to nearby players
             wo.NotifyPlayers();
 
+            Blackjack.OnObjectAdded(wo);   // Duel Desk: spawn its Hit/Stand buttons
+
             if (wo is Player player)
                 player.SetFogColor(FogColor);
 

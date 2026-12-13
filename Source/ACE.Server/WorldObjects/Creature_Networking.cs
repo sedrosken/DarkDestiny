@@ -125,6 +125,7 @@ namespace ACE.Server.WorldObjects
                                 .OrderBy(x => x.ClothingPriority);
 
             var eo = clothesAndCloaks.Concat(sortedArmorItems).ToList();
+            eo = Player.LuminaryDrawLast(this, eo);   // Luminary look: kit items drawn last (Player_LuminaryGlow.cs)
 
             if (eo.Count == 0)
             {
@@ -209,7 +210,7 @@ namespace ACE.Server.WorldObjects
                                 shade = (float)w.Shade;
                             for (int i = 0; i < itemSubPal.CloSubPalettes.Count; i++)
                             {
-                                var itemPalSet = DatManager.PortalDat.ReadFromDat<PaletteSet>(itemSubPal.CloSubPalettes[i].PaletteSet);
+                                var itemPalSet = DatManager.PortalDat.ReadFromDat<PaletteSet>(Player.CustomDyePaletteSet(palOption, i) ?? itemSubPal.CloSubPalettes[i].PaletteSet);   // custom dyes (Player_CustomDyes.cs)
                                 ushort itemPal = (ushort)itemPalSet.GetPaletteID(shade);
 
                                 for (int j = 0; j < itemSubPal.CloSubPalettes[i].Ranges.Count; j++)
@@ -223,6 +224,8 @@ namespace ACE.Server.WorldObjects
                     }
                 }
             }
+
+            Player.LuminaryKeepLastParts(this, objDesc);   // Luminary look: drop helm/armor models under it (Player_LuminaryGlow.cs)
 
             // Add the "naked" body parts. These are the ones not already covered.
             // Note that this is the original SetupTableId, not thisSetupId.

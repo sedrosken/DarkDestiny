@@ -24,6 +24,7 @@ namespace ACE.Server.WorldObjects
     {
         public const float MaxStartDistance = 30f;     // players must be this close to start
         public const double ChallengeTimeout = 60.0;   // seconds a challenge stays open
+        public const float MaxBattleDistance = 60f;    // owners further apart than this -> battle called off
 
         private static readonly object BattleLock = new object();
 
@@ -47,11 +48,53 @@ namespace ACE.Server.WorldObjects
             return name;
         }
 
+        /// <summary>
+        /// True if p is in a battle that is still valid. A battle that can no longer finish
+        /// (opponent offline, a pet gone/dead, owners walked apart) is ended here instead of
+        /// being left stuck -- this is what used to lock players out of their /pet commands.
+        /// </summary>
         public static bool IsInBattle(Player p)
         {
+            return CheckStillValid(p);
+        }
+
+        private static bool CheckStillValid(Player p)
+        {
             if (p == null) return false;
+
+            uint oppGuid;
             lock (BattleLock)
-                return Battles.ContainsKey(p.Guid.Full);
+            {
+                if (!Battles.TryGetValue(p.Guid.Full, out oppGuid))
+                    return false;
+            }
+
+            var opp = PlayerManager.GetOnlinePlayer(oppGuid);
+            var oppPet = opp?.CurrentActivePet as CombatPet;
+            var myPet = p.CurrentActivePet as CombatPet;
+
+            // opponent offline, or their pet dismissed/dead -> they forfeit
+            if (opp == null || oppPet == null || oppPet.IsDead || oppPet.IsDestroyed)
+            {
+                End(p, oppGuid, opp, "forfeits");
+                return false;
+            }
+
+            // my pet dismissed/dead -> I forfeit
+            if (myPet == null || myPet.IsDead || myPet.IsDestroyed)
+            {
+                End(opp, p.Guid.Full, p, "forfeits");
+                return false;
+            }
+
+            // owners walked away from each other -> no winner
+            if (p.Location == null || opp.Location == null || p.Location.DistanceTo(opp.Location) > MaxBattleDistance)
+            {
+                EndDraw(p, opp);
+                return false;
+            }
+
+            return true;
         }
 
         /// <summary>True if both creatures are combat pets whose owners are battling each other.</summary>
@@ -184,7 +227,10 @@ namespace ACE.Server.WorldObjects
         public static bool TryEngageOpponent(Pet pet)
         {
             var owner = pet?.P_PetOwner;
-            if (owner == null) return false;
+            if (owner == null || owner.CurrentActivePet != pet) return false;
+
+            if (!CheckStillValid(owner))
+                return false;
 
             uint oppGuid;
             lock (BattleLock)
@@ -193,14 +239,8 @@ namespace ACE.Server.WorldObjects
                     return false;
             }
 
-            var oppPlayer = PlayerManager.GetOnlinePlayer(oppGuid);
-            var oppPet = oppPlayer?.CurrentActivePet as CombatPet;
-
-            if (oppPet == null || oppPet.IsDestroyed || oppPet.IsDead)
-            {
-                End(owner, oppGuid, oppPlayer, "forfeits");
-                return false;
-            }
+            var oppPet = PlayerManager.GetOnlinePlayer(oppGuid)?.CurrentActivePet as CombatPet;
+            if (oppPet == null) return false;
 
             Engage(pet, oppPet);
             return true;
@@ -252,6 +292,42 @@ namespace ACE.Server.WorldObjects
             End(PlayerManager.GetOnlinePlayer(oppGuid), p.Guid.Full, p, "forfeits");
         }
 
+        /// <summary>Ends a battle with no winner (owners too far apart).</summary>
+        private static void EndDraw(Player a, Player b)
+        {
+            lock (BattleLock)
+            {
+                Battles.Remove(a.Guid.Full);
+                Battles.Remove(b.Guid.Full);
+            }
+
+            const string msg = "The pet battle was called off -- the owners moved too far apart.";
+            Tell(a, msg);
+            Tell(b, msg);
+
+            StandDown(a.CurrentActivePet as Pet, false);
+            StandDown(b.CurrentActivePet as Pet, false);
+        }
+
+        // drop a pet-vs-pet fight so the pet goes back to following its owner
+        private static void StandDown(Pet pet, bool heal)
+        {
+            if (pet == null || pet.IsDead || pet.IsDestroyed) return;
+
+            var chain = new ActionChain();
+            chain.AddAction(pet, () =>
+            {
+                if (heal)
+                    pet.SetMaxVitals();
+                if (pet.AttackTarget is Pet)
+                {
+                    pet.AttackTarget = null;
+                    pet.CurrentAttackType = null;
+                }
+            });
+            chain.EnqueueChain();
+        }
+
         /// <summary>Ends a battle. winner/loser players may be null (logged off).</summary>
         private static void End(Player winner, uint loserGuid, Player loser, string how)
         {
@@ -279,33 +355,9 @@ namespace ACE.Server.WorldObjects
             Tell(winner, msg);
             Tell(loser, msg);
 
-            // winner: heal, and drop the fight so it goes back to following its owner
-            if (winnerPet != null)
-            {
-                var chain = new ActionChain();
-                chain.AddAction(winnerPet, () =>
-                {
-                    winnerPet.SetMaxVitals();
-                    if (winnerPet.AttackTarget is Pet)
-                    {
-                        winnerPet.AttackTarget = null;
-                        winnerPet.CurrentAttackType = null;
-                    }
-                });
-                chain.EnqueueChain();
-            }
-
-            // loser who forfeited (pet still alive): stand it down too
-            if (loserPet != null && !loserPet.IsDead && loserPet.AttackTarget is Pet)
-            {
-                var chain = new ActionChain();
-                chain.AddAction(loserPet, () =>
-                {
-                    loserPet.AttackTarget = null;
-                    loserPet.CurrentAttackType = null;
-                });
-                chain.EnqueueChain();
-            }
+            // winner: heal + back to following; a loser that forfeited (pet alive): stand down
+            StandDown(winnerPet, true);
+            StandDown(loserPet, false);
         }
     }
 }

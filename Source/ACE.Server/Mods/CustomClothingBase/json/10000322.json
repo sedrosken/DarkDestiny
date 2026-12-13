@@ -454,6 +454,52 @@
           "PaletteSet": "0x0F000220"
         }
       ]
+    },
+    "87": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000780",
+              "NumColors": "0x00000030"
+            }
+          ],
+          "PaletteSet": "0x0F00011E"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x07B0",
+              "NumColors": "0x50"
+            }
+          ],
+          "PaletteSet": "0x0f00021f"
+        }
+      ]
+    },
+    "8": {
+      "Icon": 0,
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x0780",
+              "NumColors": "0x30"
+            }
+          ],
+          "PaletteSet": "0x0f000008"
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": "0x07B0",
+              "NumColors": "0x50"
+            }
+          ],
+          "PaletteSet": "0x0f00021f"
+        }
+      ]
     }
   },
   "Id": "0x10000322"

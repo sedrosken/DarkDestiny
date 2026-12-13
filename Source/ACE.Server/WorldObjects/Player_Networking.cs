@@ -250,6 +250,7 @@ namespace ACE.Server.WorldObjects
 
             // Player objects don't get a placement
             Placement = null;
+            LuminaryGlowOnLogin();   // Luminary look kit glow (Player_LuminaryGlow.cs) — must run BEFORE the create line
             Session.Network.EnqueueSend(new GameMessagePlayerCreate(Guid), new GameMessageCreateObject(this));
 
             CheckMultipleAccounts();
