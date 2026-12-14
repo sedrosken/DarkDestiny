@@ -754,6 +754,8 @@ namespace ACE.Server.WorldObjects
                 // enter_world places objects with collision "slide": without these the buttons get pushed off the desk spot
                 button.Ethereal = true;
                 button.IgnoreCollisions = true;
+                // code-spawned objects (dynamic guid, no generator) rot after 5 min like dropped items -> never rot
+                button.TimeToRot = -1;
                 if (!button.EnterWorld())
                     button.Destroy();
             }
@@ -1034,7 +1036,7 @@ namespace ACE.Server.WorldObjects
             if (to == null && gamesByDealer.TryGetValue(dealer.Guid.Full, out var game))
                 to = game.Player;
 
-            to?.Session?.Network.EnqueueSend(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.x1B));
+            to?.Session?.Network.EnqueueSend(new GameMessageHearSpeech(text, dealer.Name, dealer.Guid.Full, ChatMessageType.Speech));
         }
 
         private static void Motion(WorldObject wo, MotionCommand motion, bool useStance = true)
