@@ -557,20 +557,20 @@ namespace ACE.Server.WorldObjects
         /// <summary>
         /// Increases a skill by some amount of points
         /// </summary>
-        public void AwardSkillPoints(Skill skill, uint amount)
+                public void AwardSkillPoints(Skill skill, uint amount)
         {
             var creatureSkill = GetCreatureSkill(skill);
 
-            for (var i = 0; i < amount; i++)
-            {
-                // get skill xp required for next rank
-                var xpToNextRank = GetXpToNextRank(creatureSkill);
+            if (creatureSkill.AdvancementClass < SkillAdvancementClass.Trained || creatureSkill.IsMaxRank)
+                return;
 
-                if (xpToNextRank != null)
-                    AwardSkillXP(skill, xpToNextRank.Value);
-                else
-                    return;
-            }
+            // custom: total the xp for ALL ranks up front, AwardSkillXP doesn't raise the skill until the next tick
+            var skillXPTable = GetSkillXPTable(creatureSkill.AdvancementClass);
+            var targetRank = (int)Math.Min(creatureSkill.Ranks + amount, skillXPTable.Count - 1);
+            var targetXP = skillXPTable[targetRank];
+
+            if (targetXP > creatureSkill.ExperienceSpent)
+                AwardSkillXP(skill, targetXP - creatureSkill.ExperienceSpent);
         }
 
         /// <summary>
