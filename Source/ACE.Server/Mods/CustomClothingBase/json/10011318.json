@@ -1,0 +1,88 @@
+{
+  "clothingBaseEffects": {
+    "0x020010FC": {
+      "cloObjectEffects": [
+        {
+          "index": 0,
+          "modelId": "0x01001B73",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CE", "NewTexture": "0x05001E84" },
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 1,
+          "modelId": "0x01001B5B",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 2,
+          "modelId": "0x01001B55",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 3,
+          "modelId": "0x01001B5E",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 4,
+          "modelId": "0x01001B58",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" },
+            { "OldTexture": "0x050018CE", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 5,
+          "modelId": "0x01001B6E",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 6,
+          "modelId": "0x01001B72",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 7,
+          "modelId": "0x01001B62",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 8,
+          "modelId": "0x01001B5E",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" }
+          ]
+        },
+        {
+          "index": 9,
+          "modelId": "0x01001B65",
+          "cloTextureEffects": [
+            { "OldTexture": "0x050018CF", "NewTexture": "0x05001E84" },
+            { "OldTexture": "0x050018CE", "NewTexture": "0x05001E84" }
+          ]
+        }
+      ]
+    }
+  },
+  "clothingSubPalEffects": {
+    "39": {
+      "icon": 0,
+      "cloSubPalettes": []
+    }
+  },
+  "id": "0x10011318"
+}
