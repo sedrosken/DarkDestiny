@@ -112,6 +112,12 @@ namespace ACE.Server.WorldObjects
 
             var soundEvent = new GameMessageSound(player.Guid, GetUseSound(), 1.0f);
             player.EnqueueBroadcast(soundEvent);
+// ACE.Server/WorldObjects/Food.cs — in ApplyConsumable(), right after:
+//     player.EnqueueBroadcast(soundEvent);
+// add:
+            var useMessage = GetProperty(PropertyString.UseMessage);
+            if (!string.IsNullOrEmpty(useMessage))
+                player.Session.Network.EnqueueSend(new GameMessageSystemChat(useMessage, ChatMessageType.Broadcast));
 
             if (!UnlimitedUse)
 			{
