@@ -122,7 +122,7 @@ namespace ACE.Server.WorldObjects
             {
                 var announceChain = new ActionChain();
                 announceChain.AddDelaySeconds(10.0f);
-                announceChain.AddAction(this, () => PlayerManager.BroadcastToAll(new GameMessageSystemChat(""The very fabric of reality trembles as an overwhelming presence manifests itself in the realm."", ChatMessageType.WorldBroadcast)));
+                announceChain.AddAction(this, () => PlayerManager.BroadcastToAll(new GameMessageSystemChat("The very fabric of reality trembles as an overwhelming presence manifests itself in the realm.", ChatMessageType.WorldBroadcast)));
                 announceChain.EnqueueChain();
             }
 
