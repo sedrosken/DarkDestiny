@@ -117,6 +117,15 @@ namespace ACE.Server.WorldObjects
             HandleAllegianceOnLogin();
             HandleHouseOnLogin();
 
+            // custom: server-wide announcement when a certain character logs in
+            if (Name.TrimStart('+').Equals("Vanoni", StringComparison.OrdinalIgnoreCase))
+            {
+                var announceChain = new ActionChain();
+                announceChain.AddDelaySeconds(10.0f);
+                announceChain.AddAction(this, () => PlayerManager.BroadcastToAll(new GameMessageSystemChat(""The very fabric of reality trembles as an overwhelming presence manifests itself in the realm."", ChatMessageType.WorldBroadcast)));
+                announceChain.EnqueueChain();
+            }
+
             // Let's take the opportinity to send an activity recommendation to the player.
             var recommendationChain = new ActionChain();
             recommendationChain.AddDelaySeconds(20.0f);

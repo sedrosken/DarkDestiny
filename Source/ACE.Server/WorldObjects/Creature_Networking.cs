@@ -210,7 +210,7 @@ namespace ACE.Server.WorldObjects
                                 shade = (float)w.Shade;
                             for (int i = 0; i < itemSubPal.CloSubPalettes.Count; i++)
                             {
-                                var itemPalSet = DatManager.PortalDat.ReadFromDat<PaletteSet>(Player.CustomDyePaletteSet(palOption, i) ?? itemSubPal.CloSubPalettes[i].PaletteSet);   // custom dyes (Player_CustomDyes.cs)
+                                var itemPalSet = DatManager.PortalDat.ReadFromDat<PaletteSet>((item.ClothingSubPalEffects.ContainsKey((uint)palOption) ? null : Player.CustomDyePaletteSet(palOption, i)) ?? itemSubPal.CloSubPalettes[i].PaletteSet);   // custom dyes (Player_CustomDyes.cs); an item's own template for that dye wins
                                 ushort itemPal = (ushort)itemPalSet.GetPaletteID(shade);
 
                                 for (int j = 0; j < itemSubPal.CloSubPalettes[i].Ranges.Count; j++)

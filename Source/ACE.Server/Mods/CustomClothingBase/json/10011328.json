@@ -1,0 +1,787 @@
+{
+  "ClothingBaseEffects": {
+    "33554433": {
+      "CloObjectEffects": [
+        {
+          "Index": 0,
+          "ModelId": 16788078,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894171,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83894170,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 1,
+          "ModelId": 16788083,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 2,
+          "ModelId": 16788085,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 3,
+          "ModelId": 16788081,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894184,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 4,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 5,
+          "ModelId": 16788087,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 6,
+          "ModelId": 16788086,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 7,
+          "ModelId": 16788082,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894184,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 8,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 9,
+          "ModelId": 16777300,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83887060,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83887061,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 10,
+          "ModelId": 16788090,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894174,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 11,
+          "ModelId": 16788084,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894172,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 12,
+          "ModelId": 16796746,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83899072,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 13,
+          "ModelId": 16788091,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894174,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 14,
+          "ModelId": 16788092,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894172,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83894185,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 15,
+          "ModelId": 16796745,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83899072,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 16,
+          "ModelId": 16793891,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897840,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83897839,
+              "NewTexture": 0
+            }
+          ]
+        },
+        {
+          "Index": 17,
+          "ModelId": 16795734,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 18,
+          "ModelId": 16789768,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            },
+            {
+              "OldTexture": 83894931,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 19,
+          "ModelId": 16789772,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894931,
+              "NewTexture": 83897590
+            },
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            }
+          ]
+        },
+        {
+          "Index": 20,
+          "ModelId": 16789774,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            },
+            {
+              "OldTexture": 83894927,
+              "NewTexture": 83897590
+            },
+            {
+              "OldTexture": 83894917,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 21,
+          "ModelId": 16787332,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83893780,
+              "NewTexture": 83897753
+            }
+          ]
+        },
+        {
+          "Index": 23,
+          "ModelId": 16794092,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897904,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 24,
+          "ModelId": 16794093,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897902,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 25,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 26,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 27,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 28,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 29,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83891020
+            }
+          ]
+        },
+        {
+          "Index": 30,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83895586
+            }
+          ]
+        },
+        {
+          "Index": 31,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83890984
+            }
+          ]
+        },
+        {
+          "Index": 32,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83891239
+            }
+          ]
+        },
+        {
+          "Index": 33,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83895586
+            }
+          ]
+        }
+      ]
+    },
+    "33554510": {
+      "CloObjectEffects": [
+        {
+          "Index": 0,
+          "ModelId": 16788078,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894171,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83894170,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 1,
+          "ModelId": 16788083,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 2,
+          "ModelId": 16788085,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 3,
+          "ModelId": 16788081,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894184,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 4,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 5,
+          "ModelId": 16788087,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 6,
+          "ModelId": 16788086,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894182,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 7,
+          "ModelId": 16788082,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894184,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 8,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 9,
+          "ModelId": 16777300,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83887060,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83887061,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 10,
+          "ModelId": 16788090,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894174,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 11,
+          "ModelId": 16788084,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894172,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 12,
+          "ModelId": 16796746,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83899072,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 13,
+          "ModelId": 16788091,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894174,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 14,
+          "ModelId": 16788092,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894172,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83894185,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 15,
+          "ModelId": 16796745,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83899129
+            },
+            {
+              "OldTexture": 83899072,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 16,
+          "ModelId": 16793891,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897840,
+              "NewTexture": 83897836
+            },
+            {
+              "OldTexture": 83897839,
+              "NewTexture": 0
+            }
+          ]
+        },
+        {
+          "Index": 17,
+          "ModelId": 16795734,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83898622,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 18,
+          "ModelId": 16789768,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            },
+            {
+              "OldTexture": 83894931,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 19,
+          "ModelId": 16789772,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894931,
+              "NewTexture": 83897590
+            },
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            }
+          ]
+        },
+        {
+          "Index": 20,
+          "ModelId": 16789774,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83894922,
+              "NewTexture": 83899166
+            },
+            {
+              "OldTexture": 83894927,
+              "NewTexture": 83897590
+            },
+            {
+              "OldTexture": 83894917,
+              "NewTexture": 83897590
+            }
+          ]
+        },
+        {
+          "Index": 21,
+          "ModelId": 16787332,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83893780,
+              "NewTexture": 83897753
+            }
+          ]
+        },
+        {
+          "Index": 23,
+          "ModelId": 16794092,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897904,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 24,
+          "ModelId": 16794093,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897902,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 25,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 26,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83897836
+            }
+          ]
+        },
+        {
+          "Index": 27,
+          "ModelId": 16796915,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 28,
+          "ModelId": 16796914,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83899141,
+              "NewTexture": 83899129
+            }
+          ]
+        },
+        {
+          "Index": 29,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83891020
+            }
+          ]
+        },
+        {
+          "Index": 30,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83895586
+            }
+          ]
+        },
+        {
+          "Index": 31,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83890984
+            }
+          ]
+        },
+        {
+          "Index": 32,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83891239
+            }
+          ]
+        },
+        {
+          "Index": 33,
+          "ModelId": 16797056,
+          "CloTextureEffects": [
+            {
+              "OldTexture": 83897491,
+              "NewTexture": 83895586
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "4": {
+      "Icon": 0,
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": 1920,
+              "NumColors": 24
+            }
+          ],
+          "PaletteSet": 67115031
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": 1944,
+              "NumColors": 24
+            }
+          ],
+          "PaletteSet": 67116900
+        },
+        {
+          "Ranges": [
+            {
+              "Offset": 1968,
+              "NumColors": 80
+            }
+          ],
+          "PaletteSet": 67116922
+        }
+      ]
+    }
+  },
+  "Id": 268435456
+}
