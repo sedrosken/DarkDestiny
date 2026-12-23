@@ -1,0 +1,39 @@
+{
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002EE2"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002EE2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "4": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": []
+    }
+  },
+  "Id": "0x1000057D"
+}

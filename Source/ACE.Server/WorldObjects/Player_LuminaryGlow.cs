@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Network.GameMessages.Messages;
@@ -39,9 +40,24 @@ namespace ACE.Server.WorldObjects
 
         private static bool IsLookKit(WorldObject i) => i?.ClothingBase != null && LookKitGlows.ContainsKey(i.ClothingBase.Value);
 
-        /// <summary>Glow keys for every different look kit this player has equipped.</summary>
-        private IEnumerable<PlayScript> WornKitGlows() =>
-            EquippedObjects.Values.Where(IsLookKit).Select(i => LookKitGlows[i.ClothingBase.Value]).Distinct();
+        /// <summary>
+        /// v6 (2026-12-23): the glow of one item. A glow kit (Tailoring.GlowApply) stores its key on the armor as PropertyInt.LookGlow (10048)
+        /// and wins over the glow that comes with a look kit's ClothingBase. Null = no glow.
+        /// </summary>
+        private static PlayScript? GlowOf(WorldObject i)
+        {
+            if (i == null) return null;
+
+            var glow = i.GetProperty(PropertyInt.LookGlow);
+            if (glow != null) return (PlayScript)glow.Value;
+
+            return IsLookKit(i) ? LookKitGlows[i.ClothingBase.Value] : null;
+        }
+
+        /// <summary>Every different glow on this player's equipped items.</summary>
+        private List<PlayScript> WornKitGlows() =>
+            EquippedObjects.Values.Select(GlowOf).Where(g => g != null).Select(g => g.Value).Distinct().ToList();
+
         private const uint LuminaryFxTable      = 0x3400FF00;
 
         private const uint HumanMaleSetup   = 0x02000001;
@@ -93,16 +109,17 @@ namespace ACE.Server.WorldObjects
         /// <summary>Called from Creature_Equipment after an item is equipped / removed.</summary>
         public void UpdateLuminaryGlow(WorldObject changedItem)
         {
-            if (!IsLookKit(changedItem) || !IsHumanSetup)
+            var glow = GlowOf(changedItem);
+            if (glow == null || !IsHumanSetup)
                 return;
 
-            var count = EquippedObjects.Values.Count(i => i.ClothingBase == changedItem.ClothingBase);
+            var count = EquippedObjects.Values.Count(i => GlowOf(i) == glow);
             var equipped = changedItem.CurrentWieldedLocation != null;
 
             if (equipped && count == 1)
             {
-                // first piece of THIS kit put on -> start the glow for everyone nearby + self
-                EnqueueBroadcast(true, new GameMessageScript(Guid, LookKitGlows[changedItem.ClothingBase.Value]));
+                // first piece with THIS glow put on -> start the glow for everyone nearby + self
+                EnqueueBroadcast(true, new GameMessageScript(Guid, glow.Value));
             }
             // last piece taken off: nothing is sent — everyone who already sees the glow keeps it until they reload this player
             // (relog / leave range). User decision 2026-12-07 (wearer wanted others to keep seeing it too).
@@ -117,7 +134,7 @@ namespace ACE.Server.WorldObjects
                 PhysicsTableId = LuminaryFxTable;     // permanent superset of the stock human table
             DefaultScriptId = null;                   // clear the v1/v2 property if a character still has it
 
-            if (!IsWearingLuminary) return;
+            if (WornKitGlows().Count == 0) return;
 
             var chain = new ActionChain();
             chain.AddDelaySeconds(3);
@@ -128,7 +145,7 @@ namespace ACE.Server.WorldObjects
         /// <summary>Called from TrackObject: viewer just received the CreateObject of 'seen'.</summary>
         public static void LuminaryGlowOnTrack(Player viewer, WorldObject seen)
         {
-            if (seen is Player p && p.IsWearingLuminary)
+            if (seen is Player p && p.IsHumanSetup)
                 foreach (var g in p.WornKitGlows())
                     viewer.Session.Network.EnqueueSend(new GameMessageScript(p.Guid, g));
         }

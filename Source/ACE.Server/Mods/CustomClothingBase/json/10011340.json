@@ -1,0 +1,155 @@
+{
+  "Name": "Santa Amuli Coat",
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000009",
+          "ModelId": "0x0100120D",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003D5",
+              "NewTexture": "0x0500E600"
+            },
+            {
+              "OldTexture": "0x050003D4",
+              "NewTexture": "0x0500E601"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000A",
+          "ModelId": "0x010019F7",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187B",
+              "NewTexture": "0x0500E602"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000B",
+          "ModelId": "0x010019ED",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187A",
+              "NewTexture": "0x0500E603"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000D",
+          "ModelId": "0x010019FF",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187B",
+              "NewTexture": "0x0500E602"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000E",
+          "ModelId": "0x010019EF",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187A",
+              "NewTexture": "0x0500E603"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000009",
+          "ModelId": "0x0100123A",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003DE",
+              "NewTexture": "0x0500E600"
+            },
+            {
+              "OldTexture": "0x050003D6",
+              "NewTexture": "0x0500E601"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000A",
+          "ModelId": "0x010019F7",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187B",
+              "NewTexture": "0x0500E602"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000B",
+          "ModelId": "0x010019ED",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187A",
+              "NewTexture": "0x0500E603"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000D",
+          "ModelId": "0x010019FF",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187B",
+              "NewTexture": "0x0500E602"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000000E",
+          "ModelId": "0x010019EF",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500187A",
+              "NewTexture": "0x0500E603"
+            }
+          ]
+        }
+      ]
+    },
+    "0x20001A6": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x0100090F",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003D5",
+              "NewTexture": "0x0500E600"
+            },
+            {
+              "OldTexture": "0x050003D4",
+              "NewTexture": "0x0500E601"
+            },
+            {
+              "OldTexture": "0x050002CC",
+              "NewTexture": "0x0500E602"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "9999": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [],
+          "PaletteSet": "0x0F00001B"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011340"
+}

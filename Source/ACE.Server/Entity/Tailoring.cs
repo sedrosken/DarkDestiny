@@ -141,6 +141,19 @@ namespace ACE.Server.Entity
             // custom: universal look kits (PropertyBool 9031) apply onto any armor/clothing slot
             if (source.GetProperty(PropertyBool.UniversalTailoringKit) ?? false)
             {
+                // custom: glow kit, adds only the glow
+                if (source.GetProperty(PropertyInt.LookGlow) != null)
+                {
+                    GlowApply(player, source, target);
+                    return;
+                }
+
+                if (source.TargetType == ItemType.MeleeWeapon)
+                {
+                    UniversalUnarmedApply(player, source, target);
+                    return;
+                }
+
                 UniversalArmorApply(player, source, target);
                 return;
             }
@@ -226,6 +239,11 @@ namespace ACE.Server.Entity
             }
 
             SetArmorProperties(target, wo);
+
+            // custom: a glow kit's glow moves along with the look
+            var lookGlow = target.GetProperty(PropertyInt.LookGlow);
+            if (lookGlow != null)
+                wo.SetProperty(PropertyInt.LookGlow, lookGlow.Value);
 
             player.Session.Network.EnqueueSend(new GameMessageSystemChat("You tailor the appearance off an existing piece of armor.", ChatMessageType.Broadcast));
 
@@ -531,6 +549,11 @@ namespace ACE.Server.Entity
             // update properties
             UpdateArmorProps(player, source, target);
 
+            // custom: a glow kit's glow moves along with the look
+            var lookGlow = source.GetProperty(PropertyInt.LookGlow);
+            if (lookGlow != null)
+                target.SetProperty(PropertyInt.LookGlow, lookGlow.Value);
+
             // Send UpdateObject, mostly for the client to register the new name.
             player.Session.Network.EnqueueSend(new GameMessageUpdateObject(target));
 
@@ -538,6 +561,61 @@ namespace ACE.Server.Entity
 
             target.SaveBiotaToDatabase();
 
+            player.SendUseDoneEvent();
+        }
+
+        /// <summary>
+        /// Custom: glow kit, puts only the kit's glow (PropertyInt.LookGlow) on a piece of armor or clothing.
+        /// Look, name, icon and stats stay the same. Replaces a glow that is already on it.
+        /// </summary>
+        public static void GlowApply(Player player, WorldObject source, WorldObject target)
+        {
+            var glow = source.GetProperty(PropertyInt.LookGlow);
+
+            if (glow == null || (target.ItemType & (ItemType.Armor | ItemType.Clothing)) == 0 || (target.ValidLocations ?? EquipMask.None) == EquipMask.None)
+            {
+                player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+                return;
+            }
+
+            if (target.GetProperty(PropertyInt.LookGlow) == glow)
+            {
+                player.Session.Network.EnqueueSend(new GameMessageSystemChat($"The {target.Name} already has that glow.", ChatMessageType.Broadcast));
+                player.SendUseDoneEvent();
+                return;
+            }
+
+            target.SetProperty(PropertyInt.LookGlow, glow.Value);
+
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat($"You tailor the glow onto the {target.Name}.", ChatMessageType.Broadcast));
+
+            player.TryConsumeFromInventoryWithNetworking(source, 1);
+            target.SaveBiotaToDatabase();
+            player.SendUseDoneEvent();
+        }
+
+        // custom: reusable look kit for unarmed weapons, target keeps its own name and stats, kit is not consumed
+        public static void UniversalUnarmedApply(Player player, WorldObject source, WorldObject target)
+        {
+            if (!(target is MeleeWeapon) || GetWeaponTypeOrSkill(target) != WeaponType.Unarmed)
+            {
+                player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+                return;
+            }
+
+            player.UpdateProperty(target, PropertyDataId.Setup, source.SetupTableId);
+            player.UpdateProperty(target, PropertyDataId.ClothingBase, source.ClothingBase);
+            player.UpdateProperty(target, PropertyDataId.PaletteBase, source.PaletteBaseId);
+            player.UpdateProperty(target, PropertyDataId.Icon, source.IconId);
+            player.UpdateProperty(target, PropertyInt.PaletteTemplate, source.PaletteTemplate);
+            player.UpdateProperty(target, PropertyFloat.DefaultScale, source.ObjScale);
+            player.UpdateProperty(target, PropertyFloat.Shade, source.Shade);
+            player.UpdateProperty(target, PropertyFloat.Translucency, source.Translucency);
+
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat("You tailor the appearance onto your weapon.", ChatMessageType.Broadcast));
+            player.Session.Network.EnqueueSend(new GameMessageUpdateObject(target));
+
+            target.SaveBiotaToDatabase();
             player.SendUseDoneEvent();
         }
 

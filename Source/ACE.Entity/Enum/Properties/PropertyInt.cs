@@ -762,6 +762,11 @@ namespace ACE.Entity.Enum.Properties
         /// Spell Imprinting journal flags. Bit 1: the replaced spell was in ExtraSpellsList.
         /// </summary>
         SpellImprintFlags                        = 10047,
+
+        /// <summary>
+        /// Glow kit: PlayScript key (0x78-0x7D, 0x80) of the glow this armor gives its wearer. See Player_LuminaryGlow.cs.
+        /// </summary>
+        LookGlow                                 = 10048,
     }
 
     public static class PropertyIntExtensions
