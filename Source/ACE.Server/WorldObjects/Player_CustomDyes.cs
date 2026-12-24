@@ -27,6 +27,7 @@ namespace ACE.Server.WorldObjects
             { 1011, (0x0F00FF14, 0x0F00FF15) },   // ice white #EAF6FF / electric blue #0066FF
             { 1012, (0x0F00FF16, 0x0F00FF17) },   // lava orange #FF4500 / charcoal black #1A1A1A
             { 1013, (0x0F00001D, 0x0F00001D) },   // all purple, stock palette 0x04000475 at shade 0.925 (no dat)
+            { 1014, (0x0F00FF18, 0x0F00FF19) },   // blue #059AF0 / burnt orange #C43A03
         };
 
         /// <summary>Our PaletteSet for color range 'rangeIndex' of a custom dye template, or null for a normal template.</summary>

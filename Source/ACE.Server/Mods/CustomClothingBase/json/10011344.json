@@ -1,0 +1,71 @@
+{
+  "Name": "Yellow Celdon Breastplate",
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000009",
+          "ModelId": "0x0100120D",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003D5",
+              "NewTexture": "0x0500E610"
+            },
+            {
+              "OldTexture": "0x050003D4",
+              "NewTexture": "0x0500E611"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000009",
+          "ModelId": "0x0100123A",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003DE",
+              "NewTexture": "0x0500E612"
+            },
+            {
+              "OldTexture": "0x050003D6",
+              "NewTexture": "0x0500E611"
+            }
+          ]
+        }
+      ]
+    },
+    "0x20000D2": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x0100048E",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050003D5",
+              "NewTexture": "0x0500E610"
+            },
+            {
+              "OldTexture": "0x050003D4",
+              "NewTexture": "0x0500E611"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "9999": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [],
+          "PaletteSet": "0x0F00001B"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011344"
+}
