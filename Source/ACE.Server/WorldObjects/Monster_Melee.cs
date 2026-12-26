@@ -565,9 +565,6 @@ namespace ACE.Server.WorldObjects
 
         public float GetSkillModifiedShieldLevel(float shieldLevel)
         {
-            if (Common.ConfigManager.Config.Server.WorldRuleset == Common.Ruleset.Infiltration)
-                return shieldLevel;
-
             if (shieldLevel == 0)
                 return 0;
 
@@ -575,7 +572,7 @@ namespace ACE.Server.WorldObjects
             if (player != null) // Creatures always have full shield level.
             {
                 // SL cap:
-                // EoR:
+                // EoR / Infiltration:
                 // Trained / untrained: 1/2 shield skill
                 // Spec: shield skill
                 // CustomDM:

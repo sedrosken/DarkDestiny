@@ -990,8 +990,8 @@ namespace ACE.Server.WorldObjects
                         if (item.GetAbsorbMagicDamage() == null)
                             continue;
 
-                        // outside Infiltration, shields use the shield skill / facing angle formula
-                        if (item.IsShield && Common.ConfigManager.Config.Server.WorldRuleset != Common.Ruleset.Infiltration)
+                        // shields use the shield skill / facing angle formula
+                        if (item.IsShield)
                             absorb += 1.0f - GetShieldMod(source, target, item);
                         else
                             absorb += 1.0f - AbsorbMagic(target, item);
