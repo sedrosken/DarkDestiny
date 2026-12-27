@@ -81,29 +81,9 @@ namespace ACE.Server.WorldObjects
                 chainTime += stanceTime;
             }
 
-            chainTime += player.EnqueueMotion(actionChain, MotionCommand.Reading);
-
-            var readTime = 1.0f;
-            actionChain.AddDelaySeconds(readTime);
-            chainTime += readTime;
-
-            // Trailing Ready motion.
-            // EnqueueMotion() resolves the stance when the chain is BUILT, not when it runs, so build it manually.
-            var readyStance = MotionStance.NonCombat; // SetCombatMode(NonCombat) above already put us here
-            var readyMotion = new ACE.Server.Entity.Motion(readyStance, MotionCommand.Ready);
-            readyMotion.MotionState.TurnSpeed = 2.25f;
-
-            var readyTime = ACE.Server.Physics.Animation.MotionTable.GetAnimationLength(player.MotionTableId, readyStance, MotionCommand.Ready);
-
+            // custom: no reading animation, the scroll is learned right away
             actionChain.AddAction(player, () =>
             {
-                // Ready is the LAST motion of the chain, so nothing can broadcast a stale stance after it.
-                if (player.CombatMode == CombatMode.NonCombat)
-                {
-                    player.CurrentMotionState = readyMotion;
-                    player.EnqueueBroadcastMotion(readyMotion);
-                }
-
                 // Release server busy + client busy (UseDone) BEFORE the result messages go out.
                 // Clients/plugins chain the next use off the spellbook update or result chat; if either
                 // busy state is still held when that arrives, the next use is rejected or dropped.
@@ -144,8 +124,7 @@ namespace ACE.Server.WorldObjects
             actionChain.EnqueueChain();
 
             // UseDone is sent from the chain above, so take TryUseItem's timer out of the picture.
-            // NextUseTime still covers the Ready animation, so a queued combat-mode change waits for it.
-            player.NextUseTime = DateTime.UtcNow + TimeSpan.FromSeconds(chainTime + readyTime);
+            player.NextUseTime = DateTime.UtcNow + TimeSpan.FromSeconds(chainTime);
             player.LastUseTime = float.MinValue;
         }
     }
