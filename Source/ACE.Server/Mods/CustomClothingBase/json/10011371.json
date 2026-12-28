@@ -1,0 +1,167 @@
+{
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000011",
+          "ModelId": "0x01004856",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000012",
+          "ModelId": "0x01004857",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000013",
+          "ModelId": "0x01004858",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000014",
+          "ModelId": "0x01003357",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500243D",
+              "NewTexture": "0x0500243E"
+            },
+            {
+              "OldTexture": "0x0500243E",
+              "NewTexture": "0x0500243D"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05001350"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001E",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002C34"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001F",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002C34"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000011",
+          "ModelId": "0x01004856",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000012",
+          "ModelId": "0x01004857",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000013",
+          "ModelId": "0x01004858",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x050014AB"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000014",
+          "ModelId": "0x01003357",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500243D",
+              "NewTexture": "0x0500243E"
+            },
+            {
+              "OldTexture": "0x0500243E",
+              "NewTexture": "0x0500243D"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05001350"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001E",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002C34"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001F",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x05002C34"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "4": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": []
+    }
+  },
+  "Id": "0x1000057D"
+}
