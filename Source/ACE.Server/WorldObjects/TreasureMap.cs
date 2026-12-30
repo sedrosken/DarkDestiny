@@ -41,9 +41,16 @@ namespace ACE.Server.WorldObjects
 
         private static List<List<uint>> TreasureEncounters = null;
 
+        /// <summary>Rebuilds the monster camp lists, if they were ever built</summary>
+        public static void ReloadTreasureMaps()
+        {
+            if (TreasureEncounters != null)
+                InitializeTreasureMaps();
+        }
+
         public static void InitializeTreasureMaps()
         {
-            TreasureEncounters = new List<List<uint>>();
+            var encounters = new List<List<uint>>();
 
             var classNames = DatabaseManager.World.GetAllWeenieClassNames();
 
@@ -111,13 +118,15 @@ namespace ACE.Server.WorldObjects
                     t6.Add(entry.Key);
             }
 
-            TreasureEncounters.Add(t0);
-            TreasureEncounters.Add(t1);
-            TreasureEncounters.Add(t2);
-            TreasureEncounters.Add(t3);
-            TreasureEncounters.Add(t4);
-            TreasureEncounters.Add(t5);
-            TreasureEncounters.Add(t6);
+            encounters.Add(t0);
+            encounters.Add(t1);
+            encounters.Add(t2);
+            encounters.Add(t3);
+            encounters.Add(t4);
+            encounters.Add(t5);
+            encounters.Add(t6);
+
+            TreasureEncounters = encounters;
         }
 
         public static WorldObject TryCreateTreasureMap(Weenie creatureWeenie)

@@ -15,7 +15,7 @@ namespace ACE.DatLoader
 
         private const uint DAT_HEADER_OFFSET = 0x140;
 
-        public string FilePath { get; }
+        public string FilePath { get; internal set; }
 
         public int Iteration { get { return GetTotalIterations(); } }
 
@@ -38,7 +38,8 @@ namespace ACE.DatLoader
 
             FilePath = filePath;
 
-            stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+            // FileShare.Delete lets the open file be renamed, which @reload-dat needs
+            stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
 
             stream.Seek(DAT_HEADER_OFFSET, SeekOrigin.Begin);
             using (var reader = new BinaryReader(stream, System.Text.Encoding.Default, true))
@@ -55,6 +56,14 @@ namespace ACE.DatLoader
             }
 
             RootDirectory.AddFilesToList(AllFiles);
+        }
+
+        /// <summary>
+        /// Closes the file. Only for a dat that was opened but never put into use.
+        /// </summary>
+        public void Close()
+        {
+            stream?.Dispose();
         }
 
         /// <summary>

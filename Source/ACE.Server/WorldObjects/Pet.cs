@@ -29,6 +29,10 @@ namespace ACE.Server.WorldObjects
 
         public PetDevice P_PetDevice;
 
+        // BossPetRules: this pet is on its way home, and when to look for a NoPets boss next
+        public bool SentHome;
+        public double NextNoPetsCheck;
+
         private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         public uint? PetDevice
@@ -212,52 +216,6 @@ namespace ACE.Server.WorldObjects
                 egg.SetProperty(PropertyFloat.PetLeashRange, LeashRange);
                 egg.SaveBiotaToDatabase();
             }
-        }
-
-        // ---- NoPets boss flag (PropertyBool.NoPets 9035) -----------------------
-        // While a living NoPets creature is within NoPetsRange of the owner, any summoned pet
-        // is sent home and the egg refuses to summon (PetDevice.SummonCreature).
-        public const float NoPetsRange = 40f;
-        private double nextNoPetsCheckTime;
-
-        public static bool IsPetProof(Creature c) => c != null && (c.GetProperty(PropertyBool.NoPets) ?? false);
-
-        /// <summary>Returns a living NoPets creature within NoPetsRange of the player, or null.</summary>
-        public static Creature FindNoPetsCreatureNear(Player owner)
-        {
-            var objMaint = owner?.PhysicsObj?.ObjMaint;
-            if (objMaint == null)
-                return null;
-            foreach (var c in objMaint.GetVisibleObjectsValuesOfTypeCreature())
-            {
-                if (c == null || c.IsDead || c is Player || c is Pet || c.PhysicsObj == null || !IsPetProof(c))
-                    continue;
-                if (owner.PhysicsObj.get_distance_sq_to_object(c.PhysicsObj, true) <= NoPetsRange * NoPetsRange)
-                    return c;
-            }
-            return null;
-        }
-
-        /// <summary>Checked 1x per second from Tick. Returns true if the pet was sent home.</summary>
-        private bool CheckNoPetsSendHome(double currentUnixTime)
-        {
-            if (currentUnixTime < nextNoPetsCheckTime)
-                return false;
-            nextNoPetsCheckTime = currentUnixTime + 1.0;
-
-            if (this is ZooAnimal || this is Companion)
-                return false;
-
-            var owner = P_PetOwner;
-            var boss = FindNoPetsCreatureNear(owner);
-            if (boss == null)
-                return false;
-
-            if (owner.CurrentActivePet == this)
-                owner.CurrentActivePet = null;
-            owner.Session?.Network.EnqueueSend(new GameMessageSystemChat($"{boss.Name} is too dangerous! Your pet has been sent home.", ChatMessageType.Broadcast));
-            Destroy();
-            return true;
         }
 
         /// <summary>"/pet attack" target is within PetCommandLeash (25m) of the owner.</summary>
@@ -1705,7 +1663,7 @@ namespace ACE.Server.WorldObjects
         /// </summary>
         public void Tick(double currentUnixTime)
         {
-            if (CheckNoPetsSendHome(currentUnixTime))
+            if (BossPetRules.CheckSendHome(this, currentUnixTime))
                 return;
 
             // A CombatPet (learned a vuln at level 10) IS a monster, so the landblock calls
@@ -1781,9 +1739,21 @@ namespace ACE.Server.WorldObjects
             // to despawn. The only things that remove a pet are logging off (handled above,
             // when the owner's PhysicsObj goes null) and unsummoning it.
 
-            if (!IsMoving && dist > MinDistance)
+            // left far behind (ran off, got stuck on terrain): warp back instead of standing there
+            if (dist > PetWarpDistance)
+            {
+                PetWarpToOwner(P_PetOwner);
+                return;
+            }
+
+            if (!IsMoving && dist > FollowRestartDistance)
                 StartFollow();
         }
+
+        // passive followers stop right next to the owner (cylinder distance = gap between the two bodies)
+        private const float FollowStopDistance = 0.3f;
+        // ...and start walking again once the gap grows past this (a little slack so it doesn't jitter)
+        private const float FollowRestartDistance = 1.0f;
 
         // if the passive pet is between min-max distance to owner,
         // it will turn and start running torwards its owner
@@ -1820,7 +1790,7 @@ namespace ACE.Server.WorldObjects
             var motion = new Motion(this, target, MovementType.MoveToObject);
 
             motion.MoveToParameters.MovementParameters |= MovementParams.CanCharge;
-            motion.MoveToParameters.DistanceToObject = MinDistance;
+            motion.MoveToParameters.DistanceToObject = FollowStopDistance;
             motion.MoveToParameters.WalkRunThreshold = 0.0f;
             motion.MoveToParameters.Speed = speed;
 
@@ -1854,9 +1824,8 @@ namespace ACE.Server.WorldObjects
                 return;
             }
 
-            if (status != WeenieError.None)
-                return;
-
+            // a failed/cancelled MoveTo (owner ran out of range, path blocked...) must also clear IsMoving,
+            // otherwise SlowTick never restarts the follow and the pet just stands there
             OnMovementStopped();
         }
 

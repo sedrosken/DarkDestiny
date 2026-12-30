@@ -456,6 +456,10 @@ namespace ACE.Server.WorldObjects
         /// <param name="amount">The amount of damage rounded</param>
         public virtual uint TakeDamage(WorldObject source, DamageType damageType, float amount, bool crit = false)
         {
+            // PetsOnly boss: spells, bleeds and procs from players do nothing either
+            if (source is Player && BossPetRules.IsPetsOnly(this))
+                return 0;
+
             var tryDamage = (int)Math.Round(amount);
             var damage = -UpdateVitalDelta(Health, -tryDamage);
 

@@ -1,0 +1,22 @@
+{
+  "ClothingBaseEffects": {
+    "0x2001b47": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x010022ED",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05001CF1",
+              "NewTexture": "0x05001e84"
+            },
+            {
+              "OldTexture": "0x05000E18",
+              "NewTexture": "0x05001e84"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -162,15 +162,10 @@ namespace ACE.Server.WorldObjects
 
         public bool? SummonCreature(Player player, uint wcid)
         {
-            Pet pet;
-
-            // NoPets boss flag: no summoning (incl. auto re-summons) while one is nearby
-            var noPetsBoss = ACE.Server.WorldObjects.Pet.FindNoPetsCreatureNear(player);
-            if (noPetsBoss != null)
-            {
-                player.Session?.Network.EnqueueSend(new GameMessageSystemChat($"Your pet refuses to come out while {noPetsBoss.Name} is nearby.", ChatMessageType.Broadcast));
+            if (BossPetRules.BlockSummon(player))
                 return false;
-            }
+
+            Pet pet;
 
             // Creature pet system: an imprinted egg summons a fighting clone built from the
             // IMPRINTED creature's own weenie (so it has that creature's stats, skills and

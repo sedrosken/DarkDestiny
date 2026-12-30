@@ -80,6 +80,15 @@ namespace ACE.Database
             }
         }
 
+        /// <summary>
+        /// Forgets every cached biota (same as letting them all expire). The next load or save reads the database again.
+        /// </summary>
+        public void ClearBiotaCache()
+        {
+            lock (biotaCacheMutex)
+                biotaCache.Clear();
+        }
+
         public List<uint> GetBiotaCacheKeys()
         {
             lock (biotaCacheMutex)

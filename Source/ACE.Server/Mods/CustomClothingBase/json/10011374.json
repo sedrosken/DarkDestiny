@@ -1,0 +1,33 @@
+{
+  "ClothingBaseEffects": {
+    "0x2001532": {
+      "CloObjectEffects": []
+    },
+    "0x20014BD": {
+      "CloObjectEffects": []
+    },
+    "0x20015B6": {
+      "CloObjectEffects": []
+    },
+    "0x20014BE": {
+      "CloObjectEffects": []
+    }
+  },
+  "ClothingSubPalEffects": {
+    "14": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000000",
+              "NumColors": "0x00000800"
+            }
+          ],
+          "PaletteSet": "0x0F000619"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011374"
+}

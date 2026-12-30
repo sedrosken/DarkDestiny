@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 
 using log4net;
@@ -36,6 +37,94 @@ namespace ACE.DatLoader
         public static DatDatabase HighResDat { get; private set; }
         public static LanguageDatDatabase LanguageDat { get; private set; }
 
+        private static string datDirectory;
+
+        private static string GetFileName(DatDatabaseType type) => type == DatDatabaseType.Cell ? "client_cell_1.dat" : "client_portal.dat";
+
+        /// <summary>
+        /// Opens and checks the file waiting in the "new" folder inside the dat folder. Returns null and an error if it can't be used.
+        /// </summary>
+        public static DatDatabase OpenNewDat(DatDatabaseType type, out string error)
+        {
+            error = null;
+
+            var path = Path.Combine(datDirectory, "new", GetFileName(type));
+            if (!File.Exists(path))
+            {
+                error = $"Put the new file here first: {path}";
+                return null;
+            }
+
+            DatDatabase current = type == DatDatabaseType.Cell ? (DatDatabase)CellDat : PortalDat;
+            DatDatabase dat = null;
+
+            try
+            {
+                if (type == DatDatabaseType.Cell)
+                    dat = new CellDatDatabase(path, true);
+                else
+                    dat = new PortalDatDatabase(path, true);
+
+                if (dat.Header.DataSet != type)
+                    error = $"{path} is not a {type} dat.";
+                else if (dat.AllFiles.Count < current.AllFiles.Count * 0.9)
+                    error = $"The new file only has {dat.AllFiles.Count:N0} entries, the current one has {current.AllFiles.Count:N0}. It looks damaged.";
+                else if (dat.Iteration < current.Iteration)
+                    error = $"The new file is iteration {dat.Iteration}, older than the current {current.Iteration}.";
+            }
+            catch (Exception ex)
+            {
+                error = $"Could not open {path}: {ex.Message}";
+            }
+
+            if (error == null)
+                return dat;
+
+            dat?.Close();
+
+            // a dat that failed while opening still holds the file until it is collected
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            return null;
+        }
+
+        /// <summary>
+        /// Moves the current file to the "old" folder, moves the new one into its place and starts using it.
+        /// Throws, with the current dat still in place and in use, if the files can't be moved.
+        /// </summary>
+        public static string UseNewDat(DatDatabaseType type, DatDatabase dat)
+        {
+            DatDatabase current = type == DatDatabaseType.Cell ? (DatDatabase)CellDat : PortalDat;
+
+            var live = Path.Combine(datDirectory, GetFileName(type));
+            var oldDirectory = Path.Combine(datDirectory, "old");
+            var backup = Path.Combine(oldDirectory, $"{Path.GetFileNameWithoutExtension(live)}_{current.Iteration}_{DateTime.Now:yyyyMMdd_HHmmss}.dat");
+
+            Directory.CreateDirectory(oldDirectory);
+            File.Move(live, backup);
+            try
+            {
+                File.Move(dat.FilePath, live);
+            }
+            catch
+            {
+                File.Move(backup, live);
+                throw;
+            }
+
+            // the old dat is not closed here, something may still be reading from it
+            current.FilePath = backup;
+            dat.FilePath = live;
+
+            if (type == DatDatabaseType.Cell)
+                CellDat = (CellDatDatabase)dat;
+            else
+                PortalDat = (PortalDatDatabase)dat;
+
+            log.Info($"Now using a new {GetFileName(type)}, containing {dat.AllFiles.Count} records, iteration {dat.Iteration} (was {current.Iteration}). Old file: {backup}");
+            return backup;
+        }
+
         public static void Initialize(string datFileDirectory, bool keepOpen = false, bool loadCell = true)
         {
             int cellExpectedIteration;
@@ -67,6 +156,7 @@ namespace ACE.DatLoader
             }
 
             var datDir = Path.GetFullPath(Path.Combine(datFileDirectory));
+            datDirectory = datDir;
 
             if (loadCell)
             {

@@ -3553,7 +3553,7 @@ namespace ACE.Server.WorldObjects
                 else
                     SetProperty(PropertyInt.GameplayMode, (int)value);
 
-                if (IsGameplayOverlay(IconOverlaySecondary ?? 0))
+                if (IsGameplayOverlay(IconUnderlayId ?? 0))
                 {
                     IconUnderlayId = GetGameplayModeIconOverlayId(GameplayMode);
 

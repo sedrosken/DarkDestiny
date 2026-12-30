@@ -56,7 +56,7 @@ namespace ACE.Server.Managers
         /// <summary>
         /// Builds the lookup table for HouseId => HouseGuid
         /// </summary>
-        private static void BuildHouseIdToGuid()
+        public static void BuildHouseIdToGuid()
         {
             using (var ctx = new WorldDbContext())
             {
@@ -71,7 +71,7 @@ namespace ACE.Server.Managers
 
                 var results = query.ToList();
 
-                HouseIdToGuid = new Dictionary<uint, List<uint>>();
+                var houseIdToGuid = new Dictionary<uint, List<uint>>();
 
                 foreach (var result in results)
                 {
@@ -88,13 +88,15 @@ namespace ACE.Server.Managers
                         continue;
                     }
 
-                    if (!HouseIdToGuid.TryGetValue(houseId, out var houseGuids))
+                    if (!houseIdToGuid.TryGetValue(houseId, out var houseGuids))
                     {
                         houseGuids = new List<uint>();
-                        HouseIdToGuid.Add(houseId, houseGuids);
+                        houseIdToGuid.Add(houseId, houseGuids);
                     }
                     houseGuids.Add(guid);
                 }
+
+                HouseIdToGuid = houseIdToGuid;
                 //log.Info($"BuildHouseIdToGuid: {HouseIdToGuid.Count}");
             }
         }

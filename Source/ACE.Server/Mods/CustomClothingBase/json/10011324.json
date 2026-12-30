@@ -1,0 +1,99 @@
+{
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100451D",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100451D",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000010",
+          "ModelId": "0x01004950",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002CA2",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000015",
+          "ModelId": "0x010027D4",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05001E40",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000016",
+          "ModelId": "0x01003C3D",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002B9E",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100451D",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100451D",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000010",
+          "ModelId": "0x01004950",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002CA2",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000015",
+          "ModelId": "0x010027D4",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05001E40",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000016",
+          "ModelId": "0x01003C3D",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002B9E",
+              "NewTexture": "0x05002DEF"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "4": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": []
+    }
+  },
+  "Id": "0x10000000"
+}

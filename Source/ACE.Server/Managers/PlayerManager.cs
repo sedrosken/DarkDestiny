@@ -256,6 +256,72 @@ namespace ACE.Server.Managers
             return null;
         }
 
+        /// <summary>
+        /// Throws away the server's copy of an offline character and reads it from the shard database again.
+        /// </summary>
+        public static bool ReloadOfflinePlayer(string name, out string message)
+        {
+            var current = GetOfflinePlayer(name);
+            if (current == null)
+            {
+                message = $"{name} is online or does not exist. The character has to be logged out.";
+                return false;
+            }
+
+            if (DatabaseManager.Shard.BaseDatabase is ShardDatabaseWithCaching cachingDatabase)
+                cachingDatabase.ClearBiotaCache();
+
+            var biota = DatabaseManager.Shard.BaseDatabase.GetBiota(current.Guid.Full, true);
+            if (biota == null)
+            {
+                message = $"{current.Name} was not found in the shard database.";
+                return false;
+            }
+
+            var reloaded = new OfflinePlayer(ACE.Database.Adapter.BiotaConverter.ConvertToEntityBiota(biota));
+            if (reloaded.Account == null || string.IsNullOrWhiteSpace(reloaded.Name))
+            {
+                message = $"{current.Name} has no account or no name in the shard database. Nothing was changed.";
+                return false;
+            }
+
+            playersLock.EnterWriteLock();
+            try
+            {
+                // logged in while we were reading?
+                if (!offlinePlayers.TryGetValue(current.Guid.Full, out var stillOffline) || stillOffline != current)
+                {
+                    message = $"{current.Name} just logged in. Nothing was changed.";
+                    return false;
+                }
+
+                reloaded.Allegiance = current.Allegiance;
+                reloaded.AllegianceNode = current.AllegianceNode;
+
+                offlinePlayers[current.Guid.Full] = reloaded;
+
+                playerNames.Remove(current.Name);
+                playerNames[reloaded.Name] = reloaded;
+
+                if (current.Account != null && playerAccounts.TryGetValue(current.Account.AccountId, out var oldAccount))
+                    oldAccount.Remove(current.Guid.Full);
+
+                if (!playerAccounts.TryGetValue(reloaded.Account.AccountId, out var newAccount))
+                {
+                    newAccount = new Dictionary<uint, IPlayer>();
+                    playerAccounts[reloaded.Account.AccountId] = newAccount;
+                }
+                newAccount[reloaded.Guid.Full] = reloaded;
+            }
+            finally
+            {
+                playersLock.ExitWriteLock();
+            }
+
+            message = $"{reloaded.Name} was read from the database again and can log in.";
+            return true;
+        }
+
         public static List<IPlayer> GetAllPlayers()
         {
             var offlinePlayers = GetAllOffline();

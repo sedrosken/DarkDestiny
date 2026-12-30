@@ -209,6 +209,7 @@ namespace ACE.Entity.Enum.Properties
         PetDamageMessages                 = 9033,   // creature pet system: player's saved /pet damage toggle
         ZooGiftPet                        = 9032,   // pet egg handed out by the pet zoo -- the zoo will never accept it as a donation
         NotReducible              = 9034,   // armor: tailoring reduction tools can't reduce its coverage
-        NoPets                            = 9035,   // boss flag: pets are sent home while near it and can't be summoned
+        NoPets                    = 9035,   // boss: pets within 40m of it are sent home and can't be summoned
+        PetsOnly                  = 9036,   // boss: players can't hurt it, only pets can
     }
 }

@@ -4013,7 +4013,7 @@ namespace ACE.Server.Command.Handlers.Processors
             CommandHandlerHelper.WriteOutputInfo(session, $"Exported {sql_folder}{sql_filename}");
         }
 
-        [CommandHandler("clearcache", AccessLevel.Developer, CommandHandlerFlag.None, "Clears the various database caches. This enables live editing of the database information")]
+        [CommandHandler("clearcache", AccessLevel.Developer, CommandHandlerFlag.None, "Clears the various database caches. This enables live editing of the database information", "(optional) landblock, recipe, spell, weenie, wield, death, encounter, quest, event, other")]
         public static void HandleClearCache(Session session, params string[] parameters)
         {
             var mode = CacheType.All;
@@ -4033,6 +4033,12 @@ namespace ACE.Server.Command.Handlers.Processors
                     mode = CacheType.DeathTreasure;
                 if (parameters[0].Contains("encounter", StringComparison.OrdinalIgnoreCase))
                     mode = CacheType.Encounter;
+                if (parameters[0].Contains("quest", StringComparison.OrdinalIgnoreCase))
+                    mode = CacheType.Quest;
+                if (parameters[0].Contains("event", StringComparison.OrdinalIgnoreCase))
+                    mode = CacheType.Event;
+                if (parameters[0].Contains("other", StringComparison.OrdinalIgnoreCase))
+                    mode = CacheType.Other;
             }
 
             if (mode.HasFlag(CacheType.Landblock))
@@ -4077,6 +4083,19 @@ namespace ACE.Server.Command.Handlers.Processors
                 CommandHandlerHelper.WriteOutputInfo(session, "Clearing encounter cache");
                 DatabaseManager.World.ClearEncountersCache();
             }
+
+            if (mode.HasFlag(CacheType.Quest))
+            {
+                CommandHandlerHelper.WriteOutputInfo(session, "Clearing quest cache");
+                DatabaseManager.World.ClearQuestCache();
+            }
+
+            // custom: these used to need a server restart
+            if (mode.HasFlag(CacheType.Event))
+                CacheReload.ReloadEvents(session);
+
+            if (mode.HasFlag(CacheType.Other))
+                CacheReload.ReloadOther(session);
         }
 
         [Flags]
@@ -4088,8 +4107,11 @@ namespace ACE.Server.Command.Handlers.Processors
             Spell           = 0x4,
             Weenie          = 0x8,
             WieldedTreasure = 0x10,
-            DeathTreasure   = 0x01,
-            Encounter       = 0x02,
+            DeathTreasure   = 0x20,
+            Encounter       = 0x40,
+            Quest           = 0x80,
+            Event           = 0x100,
+            Other           = 0x200,
             All             = 0xFFFF
         };
 

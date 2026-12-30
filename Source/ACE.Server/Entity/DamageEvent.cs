@@ -211,6 +211,14 @@ namespace ACE.Server.Entity
             if (defender.Invincible || defender.IsDead || defender.IsOnNoDamageLandblock)
                 return 0.0f;
 
+            // PetsOnly boss: every player attack misses
+            if (playerAttacker != null && BossPetRules.IsPetsOnly(defender))
+            {
+                EvasionChance = 1.0f;
+                Evaded = true;
+                return 0.0f;
+            }
+
             // overpower
             if (attacker.Overpower != null)
                 Overpower = Creature.GetOverpower(attacker, defender);

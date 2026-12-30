@@ -99,6 +99,10 @@ namespace ACE.Server.WorldObjects
             if (interruptTick)
                 return;
 
+            // BossPetRules: a NoPets boss sends combat pets home (Pet.Tick only runs for passive pets)
+            if (this is CombatPet leavingPet && BossPetRules.CheckSendHome(leavingPet, currentUnixTime))
+                return;
+
             // creature pet system: keep a combat pet awake and pointed at its owner
             // (see PetFollowOwner_Prepare at the bottom of this file)
             if (this is CombatPet && PetFollowOwner_Prepare())

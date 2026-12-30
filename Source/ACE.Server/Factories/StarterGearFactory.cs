@@ -46,10 +46,23 @@ namespace ACE.Server.Factories
             }
             catch (Exception ex)
             {
-                log.Error($"StarterGearFactory.LoadConfigFromResource() - {ex}: {ex.Message}; {ex.InnerException}: {ex.InnerException.Message}");
+                log.Error($"StarterGearFactory.LoadConfigFromResource() - {ex}");
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Reads the starter gear json next to ACE.Server.exe again. Keeps the current one if the file can't be read.
+        /// </summary>
+        public static bool Reload()
+        {
+            var config = LoadConfigFromResource();
+            if (config == null)
+                return false;
+
+            _config = config;
+            return true;
         }
 
         public static StarterGearConfiguration GetStarterGearConfiguration()

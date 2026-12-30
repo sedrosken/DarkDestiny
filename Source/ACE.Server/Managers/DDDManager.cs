@@ -55,12 +55,24 @@ namespace ACE.Server.Managers
 
         private static void InitIterations(DatDatabaseType datDatabaseType, DatDatabase datDatabase)
         {
-            Iterations.TryAdd(datDatabaseType, new());
-            DatFileSizes.TryAdd(datDatabaseType, new());
-            CompressedDatFilesCache.TryAdd(datDatabaseType, new());
+            BuildIndex(datDatabaseType, datDatabase)();
+        }
 
-            for (var i = 1; i <= datDatabase.Iteration; i++)
-                Iterations[datDatabaseType].TryAdd((uint)i, new());
+        /// <summary>
+        /// Indexes a dat file without touching the index in use. Run the returned action to start using it.
+        /// </summary>
+        public static Action BuildIndex(DatDatabaseType datDatabaseType, DatDatabase datDatabase)
+        {
+            var iterations = new Dictionary<uint, ConcurrentBag<uint>>();
+            var datFileSizes = new ConcurrentDictionary<uint, (int UncompressedFileSize, int CompressedFileSize)>();
+            var compressedDatFilesCache = new ConcurrentDictionary<uint, byte[]>();
+
+            var totalIterations = datDatabase.Iteration;
+            for (var i = 1; i <= totalIterations; i++)
+                iterations.TryAdd((uint)i, new());
+
+            foreach (var file in datDatabase.AllFiles.Values)
+                iterations.TryAdd(file.Iteration, new());
 
             var precacheCompressedDATFiles = ConfigManager.Config.DDD.PrecacheCompressedDATFiles;
 
@@ -70,8 +82,6 @@ namespace ACE.Server.Managers
                 var fileName = file.Value.ObjectId;
                 var fileIter = file.Value.Iteration;
 
-                Iterations[datDatabaseType].TryAdd(fileIter, new());
-
                 var datFile = datDatabase.GetReaderForFile(fileName);
                 var uncompressedFileSize = datFile.Buffer.Length;
                 var compressedDatFile = Compress(datFile.Buffer);
@@ -79,14 +89,22 @@ namespace ACE.Server.Managers
                 var useCompressedFile = compressedFileSize + 4 < uncompressedFileSize;
                 var fileSizeToSend = useCompressedFile ? compressedFileSize : 0;
 
-                Iterations[datDatabaseType][fileIter].Add(fileName);
+                iterations[fileIter].Add(fileName);
                 Interlocked.Increment(ref fileCount);
-                DatFileSizes[datDatabaseType].TryAdd(fileName, (uncompressedFileSize, fileSizeToSend));
+                datFileSizes.TryAdd(fileName, (uncompressedFileSize, fileSizeToSend));
 
                 if (useCompressedFile && precacheCompressedDATFiles)
-                    CompressedDatFilesCache[datDatabaseType].TryAdd(fileName, PrependUncompressedFileSize(compressedDatFile, (uint)uncompressedFileSize));
+                    compressedDatFilesCache.TryAdd(fileName, PrependUncompressedFileSize(compressedDatFile, (uint)uncompressedFileSize));
             });
-            log.Info($"Iterations for {datDatabaseType} initialized. Iterations.Count={Iterations[datDatabaseType].Count} | FileCount={fileCount} | DatFileSizes.Count={DatFileSizes[datDatabaseType].Count}{(precacheCompressedDATFiles ? " | precached Compressed files" : "")}");
+
+            return () =>
+            {
+                Iterations[datDatabaseType] = iterations;
+                DatFileSizes[datDatabaseType] = datFileSizes;
+                CompressedDatFilesCache[datDatabaseType] = compressedDatFilesCache;
+
+                log.Info($"Iterations for {datDatabaseType} initialized. Iterations.Count={iterations.Count} | FileCount={fileCount} | DatFileSizes.Count={datFileSizes.Count}{(precacheCompressedDATFiles ? " | precached Compressed files" : "")}");
+            };
         }
 
         /// <summary>

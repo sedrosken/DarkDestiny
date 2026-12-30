@@ -180,6 +180,8 @@ namespace ACE.Server.WorldObjects
 
         private static readonly ConcurrentDictionary<uint, WorldObject> cachedHookReferences = new ConcurrentDictionary<uint, WorldObject>();
 
+        public static void ClearHookReferences() => cachedHookReferences.Clear();
+
         /// <summary>
         /// This event is raised when player removes item from hook
         /// </summary>

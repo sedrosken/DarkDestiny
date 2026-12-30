@@ -22,6 +22,9 @@ namespace ACE.Server.Managers
 
         public static bool Debug = false;
 
+        // the event rows as they were when last read from the database
+        private static Dictionary<string, (int State, int StartTime, int EndTime)> databaseEvents = new Dictionary<string, (int State, int StartTime, int EndTime)>(StringComparer.OrdinalIgnoreCase);
+
         static EventManager()
         {
             Events = new Dictionary<string, Event>(StringComparer.OrdinalIgnoreCase);
@@ -37,12 +40,49 @@ namespace ACE.Server.Managers
             foreach (var evnt in events)
             {
                 Events.Add(evnt.Name, evnt);
+                databaseEvents[evnt.Name] = (evnt.State, evnt.StartTime, evnt.EndTime);
 
                 if (evnt.State == (int)GameEventState.On)
                     StartEvent(evnt.Name, null, null);
             }
 
             log.DebugFormat("EventManager Initalized.");
+        }
+
+        /// <summary>
+        /// Reads the event table again. An event whose row did not change keeps its live state, so running quests are not disturbed.
+        /// </summary>
+        public static string Reload()
+        {
+            var newEvents = new Dictionary<string, Event>(StringComparer.OrdinalIgnoreCase);
+            var newDatabaseEvents = new Dictionary<string, (int State, int StartTime, int EndTime)>(StringComparer.OrdinalIgnoreCase);
+            int added = 0, changed = 0;
+
+            foreach (var evnt in Database.DatabaseManager.World.GetAllEvents())
+            {
+                var row = (evnt.State, evnt.StartTime, evnt.EndTime);
+                newDatabaseEvents[evnt.Name] = row;
+
+                if (!Events.TryGetValue(evnt.Name, out var live))
+                    added++;
+                else if (!databaseEvents.TryGetValue(evnt.Name, out var before) || before != row)
+                {
+                    changed++;
+                    if (before.State == evnt.State)
+                        evnt.State = live.State;    // only the times changed
+                }
+                else
+                    evnt.State = live.State;
+
+                newEvents[evnt.Name] = evnt;
+            }
+
+            var removed = Events.Keys.Count(name => !newEvents.ContainsKey(name));
+
+            Events = newEvents;
+            databaseEvents = newDatabaseEvents;
+
+            return $"{added} added, {changed} changed, {removed} removed";
         }
 
         public static bool StartEvent(string e, WorldObject source, WorldObject target)

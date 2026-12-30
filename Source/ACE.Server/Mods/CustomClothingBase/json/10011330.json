@@ -1,28 +1,28 @@
 {
   "ClothingBaseEffects": {
-    "0x2000305": {
+    "33555205": {
       "CloObjectEffects": [
         {
-          "Index": "0x00000000",
-          "ModelId": "0x01000AC2",
+          "Index": 0,
+          "ModelId": 16779970,
           "CloTextureEffects": []
         }
       ]
     },
-    "0x2000959": {
+    "33556825": {
       "CloObjectEffects": [
         {
-          "Index": "0x00000000",
-          "ModelId": "0x01001E5F",
+          "Index": 0,
+          "ModelId": 16784991,
           "CloTextureEffects": []
         }
       ]
     },
-    "0x2000B76": {
+    "33557366": {
       "CloObjectEffects": [
         {
-          "Index": "0x00000000",
-          "ModelId": "0x01001E5F",
+          "Index": 0,
+          "ModelId": 16784991,
           "CloTextureEffects": []
         }
       ]
@@ -30,23 +30,23 @@
   },
   "ClothingSubPalEffects": {
     "4": {
-      "Icon": "0x00000000",
+      "Icon": 0,
       "CloSubPalettes": [
         {
           "Ranges": [
             {
-              "Offset": "0x00000000",
-              "NumColors": "0x00000400"
+              "Offset": 0,
+              "NumColors": 1024
             },
             {
-              "Offset": "0x00000400",
-              "NumColors": "0x00000400"
+              "Offset": 1024,
+              "NumColors": 1024
             }
           ],
-          "PaletteSet": "0x040014B2"
+          "PaletteSet": 251660150
         }
       ]
     }
   },
-  "Id": "0x10011330"
+  "Id": 268505904
 }

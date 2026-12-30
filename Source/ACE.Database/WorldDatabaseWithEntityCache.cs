@@ -88,6 +88,9 @@ namespace ACE.Database
             weenieClassNameToClassIdCache.Clear();
 
             weenieSpecificCachesPopulated = false;
+            weenieCacheByType.Clear();
+            scrollsBySpellID.Clear();
+            creatureWeenieNamesLowerInvariantCache.Clear();
         }
 
         /// <summary>
@@ -131,7 +134,7 @@ namespace ACE.Database
 
         private readonly ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>> weenieCacheByType = new ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>>();
 
-        private readonly Dictionary<uint /* Spell ID */, ACE.Entity.Models.Weenie> scrollsBySpellID = new Dictionary<uint, ACE.Entity.Models.Weenie>();
+        private readonly ConcurrentDictionary<uint /* Spell ID */, ACE.Entity.Models.Weenie> scrollsBySpellID = new ConcurrentDictionary<uint, ACE.Entity.Models.Weenie>();
 
         private void PopulateWeenieSpecificCaches()
         {
@@ -568,6 +571,23 @@ namespace ACE.Database
         }
 
 
+        /// <summary>
+        /// Clears the small caches that used to need a server restart: house portals, points of interest, treasure materials
+        /// </summary>
+        public void ClearMiscCaches()
+        {
+            cachedHousePortals.Clear();
+            cachedHousePortalsByLandblock.Clear();
+            cachedBasementHouseGuids.Clear();
+            cachedPointsOfInterest.Clear();
+
+            // these swap in a finished table, so loot being generated right now is not disturbed
+            CacheAllTreasureMaterialBase();
+            CacheAllTreasureMaterialColor();
+            CacheAllTreasureMaterialGroups();
+        }
+
+
         // =====================================
         // LandblockInstance
         // =====================================
@@ -718,6 +738,11 @@ namespace ACE.Database
         public bool ClearCachedQuest(string questName)
         {
             return cachedQuest.TryRemove(questName, out _);
+        }
+
+        public void ClearQuestCache()
+        {
+            cachedQuest.Clear();
         }
 
         public Quest GetCachedQuest(string questName)
