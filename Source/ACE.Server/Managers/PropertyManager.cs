@@ -1059,6 +1059,7 @@ namespace ACE.Server.Managers
         
         public static readonly ReadOnlyDictionary<string, Property<string>> DefaultStringProperties =
             DictOf(
+                ("ip_account_limit_exempt_landblocks", new Property<string>("", "comma separated hex landblocks where ip_account_limit does not apply, in addition to the Abandoned Mine. manage with /iplimit landblock")),
                 ("ip_account_limit_overrides", new Property<string>("", "comma separated ip=count pairs replacing ip_account_limit for those IPs. manage with /iplimit")),
                 ("ip_account_limit_whitelist", new Property<string>("", "comma separated IPs exempt from ip_account_limit (shared NAT, LAN events, etc.)")),
                 ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),

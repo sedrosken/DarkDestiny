@@ -20,7 +20,7 @@ namespace ACE.Server.WorldObjects
         private int ipLimitToken;
 
         /// <summary>
-        /// Call after the player's final location is known (OnTeleportComplete).
+        /// Call after the player's final location is known (OnTeleportComplete, or walking in or out of an exempt landblock).
         /// Safe to call repeatedly: it only starts one timer, and cancels it if the player is back in the mine.
         /// Arriving in the mine also frees a slot, so other pending players on the same IP are re-checked.
         /// </summary>
@@ -46,7 +46,7 @@ namespace ACE.Server.WorldObjects
                 }
 
                 if (cancelled)
-                    Session.Network.EnqueueSend(new GameMessageSystemChat("You are back in the Abandoned Mine. Boot timer cancelled.", ChatMessageType.System));
+                    Session.Network.EnqueueSend(new GameMessageSystemChat("The IP account limit does not apply here. Boot timer cancelled.", ChatMessageType.System));
 
                 if (inPen)
                     IpAccountLimiter.RecheckPending(Session.EndPointC2S.Address); // our slot (if we had one) is free now
@@ -107,7 +107,7 @@ namespace ACE.Server.WorldObjects
                 ipLimitToken++; // invalidates the pending boot
             }
 
-            Session.Network.EnqueueSend(new GameMessageSystemChat("A slot opened up on your IP; boot timer cancelled. You may stay outside the Abandoned Mine.", ChatMessageType.System));
+            Session.Network.EnqueueSend(new GameMessageSystemChat("Your IP is no longer over its account limit here; boot timer cancelled. You may stay outside the Abandoned Mine.", ChatMessageType.System));
         }
 
         private void IpLimitExpire(int token)

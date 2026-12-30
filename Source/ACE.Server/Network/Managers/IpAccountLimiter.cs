@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 
@@ -14,6 +15,7 @@ namespace ACE.Server.Network.Managers
     /// <summary>
     /// Limits how many accounts from one IP may be OUTSIDE the Abandoned Mine landblock at the same time.
     /// Accounts inside the mine never count against the limit and are never booted.
+    /// Landblocks listed in ip_account_limit_exempt_landblocks are treated the same way as the mine.
     /// </summary>
     public static class IpAccountLimiter
     {
@@ -28,7 +30,54 @@ namespace ACE.Server.Network.Managers
         /// </summary>
         public static readonly object Gate = new object();
 
-        public static bool IsPenLandblock(uint cell) => (cell >> 16) == PenLandblock;
+        /// <summary>
+        /// True if the limit does not apply at this cell: the Abandoned Mine, or a landblock in ip_account_limit_exempt_landblocks.
+        /// </summary>
+        public static bool IsPenLandblock(uint cell)
+        {
+            var landblock = cell >> 16;
+
+            return landblock == PenLandblock || GetExemptLandblocks().Contains(landblock);
+        }
+
+        /// <summary>
+        /// Parses ip_account_limit_exempt_landblocks ("01FB,7D60"). Malformed entries are ignored.
+        /// The Abandoned Mine is always exempt and is not included here.
+        /// </summary>
+        public static SortedSet<uint> GetExemptLandblocks()
+        {
+            var landblocks = new SortedSet<uint>();
+
+            var entries = PropertyManager.GetString("ip_account_limit_exempt_landblocks").Item
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            foreach (var entry in entries)
+            {
+                if (TryParseLandblock(entry, out var landblock))
+                    landblocks.Add(landblock);
+            }
+
+            return landblocks;
+        }
+
+        /// <summary>
+        /// Accepts a 4 digit hex landblock (01FB) or an 8 digit hex cell as shown by /loc (01FB0206), with or without 0x.
+        /// </summary>
+        public static bool TryParseLandblock(string input, out uint landblock)
+        {
+            landblock = 0;
+
+            var hex = input.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? input.Substring(2) : input;
+
+            if (hex.Length != 4 && hex.Length != 8)
+                return false;
+
+            if (!uint.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id))
+                return false;
+
+            landblock = hex.Length == 8 ? id >> 16 : id;
+            return true;
+        }
 
         public static bool IsExempt(Session session)
         {
@@ -97,6 +146,22 @@ namespace ACE.Server.Network.Managers
                          && !IsPenLandblock(s.Player.Location.Cell));
 
             return outside >= limit;
+        }
+
+        /// <summary>
+        /// Rechecks every IP that has a player in an over-limit grace period. Used when a landblock becomes exempt.
+        /// </summary>
+        public static void RecheckAllPending()
+        {
+            var addresses = PlayerManager.GetAllOnline()
+                .Where(p => p.IpOverLimitSince != null)
+                .Select(p => p.Session?.EndPointC2S?.Address)
+                .Where(a => a != null)
+                .Distinct()
+                .ToList();
+
+            foreach (var address in addresses)
+                RecheckPending(address);
         }
 
         /// <summary>

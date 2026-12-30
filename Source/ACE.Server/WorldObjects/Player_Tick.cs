@@ -13,6 +13,7 @@ using ACE.Server.Factories;
 using ACE.Server.Managers;
 using ACE.Server.Network.Enum;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.Network.Managers;
 using ACE.Server.Network.Sequence;
 using ACE.Server.Network.Structure;
 using ACE.Server.Physics;
@@ -868,7 +869,14 @@ namespace ACE.Server.WorldObjects
 
                 var landblockUpdate = Location.Cell >> 16 != newPosition.Cell >> 16;
 
+                // IP account limit: teleports are checked in OnTeleportComplete, this covers walking in or out of an exempt landblock
+                var ipLimitCheck = landblockUpdate && !Teleporting
+                    && (IpAccountLimiter.IsPenLandblock(Location.Cell) || IpAccountLimiter.IsPenLandblock(newPosition.Cell));
+
                 Location = newPosition;
+
+                if (ipLimitCheck)
+                    IpLimitCheck();
 
                 if (RecordCast.Enabled)
                     RecordCast.Log($"CurPos: {Location.ToLOCString()}");
