@@ -760,7 +760,7 @@
               "NumColors": 24
             }
           ],
-          "PaletteSet": 67115031
+          "PaletteSet": 251659869
         },
         {
           "Ranges": [
@@ -769,7 +769,7 @@
               "NumColors": 24
             }
           ],
-          "PaletteSet": 67116900
+          "PaletteSet": 251659889
         },
         {
           "Ranges": [
@@ -778,10 +778,10 @@
               "NumColors": 80
             }
           ],
-          "PaletteSet": 67116922
+          "PaletteSet": 251658783
         }
       ]
     }
   },
-  "Id": 268435456
+  "Id": 268505896
 }

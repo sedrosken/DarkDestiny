@@ -1,0 +1,170 @@
+{
+  "ClothingBaseEffects": {
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000011",
+          "ModelId": "0x01004856",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x0500E670"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000012",
+          "ModelId": "0x01003108",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            },
+            {
+              "OldTexture": "0x05002293",
+              "NewTexture": "0x0500E678"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000013",
+          "ModelId": "0x0100310C",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002293",
+              "NewTexture": "0x0500E678"
+            },
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000014",
+          "ModelId": "0x0100310E",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            },
+            {
+              "OldTexture": "0x0500228F",
+              "NewTexture": "0x0500E679"
+            },
+            {
+              "OldTexture": "0x05002285",
+              "NewTexture": "0x0500E67A"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x0500E676"
+            }
+          ]
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000011",
+          "ModelId": "0x01004856",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x050030FE",
+              "NewTexture": "0x0500E670"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000012",
+          "ModelId": "0x01003108",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            },
+            {
+              "OldTexture": "0x05002293",
+              "NewTexture": "0x0500E678"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000013",
+          "ModelId": "0x0100310C",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002293",
+              "NewTexture": "0x0500E678"
+            },
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            }
+          ]
+        },
+        {
+          "Index": "0x00000014",
+          "ModelId": "0x0100310E",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x0500228A",
+              "NewTexture": "0x0500E677"
+            },
+            {
+              "OldTexture": "0x0500228F",
+              "NewTexture": "0x0500E679"
+            },
+            {
+              "OldTexture": "0x05002285",
+              "NewTexture": "0x0500E67A"
+            }
+          ]
+        },
+        {
+          "Index": "0x0000001D",
+          "ModelId": "0x01004D80",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x0500E676"
+            }
+          ]
+        }
+      ]
+    },
+    "0x2001B2A": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000000",
+          "ModelId": "0x01004D7F",
+          "CloTextureEffects": [
+            {
+              "OldTexture": "0x05002C93",
+              "NewTexture": "0x0500E676"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ClothingSubPalEffects": {
+    "9999": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [],
+          "PaletteSet": "0x0F00021F"
+        }
+      ]
+    }
+  },
+  "Id": "0x10011379"
+}

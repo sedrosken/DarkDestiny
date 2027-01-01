@@ -8,19 +8,19 @@
           "cloTextureEffects": [
             {
               "OldTexture": "0x05001cf1",
-              "NewTexture": "0x050018bb"
+              "NewTexture": "0x05001e84"
             },
             {
               "OldTexture": "0x05000e18",
-              "NewTexture": "0x050018bb"
+              "NewTexture": "0x05001e84"
             },
             {
               "OldTexture": "0x05000e18",
-              "NewTexture": "0x050018bb"
+              "NewTexture": "0x05001e84"
             },
             {
               "OldTexture": "0x05000e18",
-              "NewTexture": "0x050018bb"
+              "NewTexture": "0x05001e84"
             }
 
           ]

@@ -27,8 +27,6 @@ namespace ACE.Server.Command.Handlers
     {
         private static readonly ILog log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        private static int datReloadRunning;
-
         private static void Tell(Session session, string message) => CommandHandlerHelper.WriteOutputInfo(session, message);
 
         private static void OnWorldThread(Action action) => WorldManager.ActionQueue.EnqueueAction(new ActionEventDelegate(action));
@@ -141,109 +139,6 @@ namespace ACE.Server.Command.Handlers
         {
             PlayerManager.ReloadOfflinePlayer(string.Join(" ", parameters), out var message);
             Tell(session, message);
-        }
-
-        // ---------------- @reload-dat ----------------
-
-        [CommandHandler("reload-dat", AccessLevel.Admin, CommandHandlerFlag.None, 1, "Switches the server to the new dat file waiting in the \"new\" folder inside the DATS folder.", "<portal | cell>")]
-        public static void HandleReloadDat(Session session, params string[] parameters)
-        {
-            DatDatabaseType type;
-            switch (parameters[0].ToLowerInvariant())
-            {
-                case "portal":
-                    type = DatDatabaseType.Portal;
-                    break;
-                case "cell":
-                    type = DatDatabaseType.Cell;
-                    break;
-                default:
-                    Tell(session, "Usage: @reload-dat portal   or   @reload-dat cell");
-                    return;
-            }
-
-            if (Interlocked.Exchange(ref datReloadRunning, 1) == 1)
-            {
-                Tell(session, "A dat is already being loaded.");
-                return;
-            }
-
-            Tell(session, $"Opening the new {type} dat...");
-
-            // opening and checking it is slow, so that happens off the world thread
-            Task.Run(() =>
-            {
-                DatDatabase dat = null;
-                try
-                {
-                    dat = DatManager.OpenNewDat(type, out var error);
-                    if (dat == null)
-                    {
-                        Tell(session, error);
-                        datReloadRunning = 0;
-                        return;
-                    }
-
-                    Action useNewIndex = null;
-                    if (ConfigManager.Config.DDD.EnableDATPatching)
-                    {
-                        Tell(session, "DAT patching is on, so the file is indexed first. This can take a few minutes.");
-                        useNewIndex = DDDManager.BuildIndex(type, dat);
-                    }
-
-                    OnWorldThread(() => SwitchDat(session, type, dat, useNewIndex));
-                }
-                catch (Exception ex)
-                {
-                    dat?.Close();
-                    datReloadRunning = 0;
-                    log.Error($"@reload-dat {type} failed: {ex}");
-                    Tell(session, $"Failed, still using the old dat: {ex.Message}");
-                }
-            });
-        }
-
-        private static void SwitchDat(Session session, DatDatabaseType type, DatDatabase dat, Action useNewIndex)
-        {
-            try
-            {
-                string backup;
-                try
-                {
-                    backup = DatManager.UseNewDat(type, dat);
-                }
-                catch (Exception ex)
-                {
-                    dat.Close();
-                    log.Error($"@reload-dat {type} failed: {ex}");
-                    Tell(session, $"Failed, still using the old dat: {ex.Message}");
-                    return;
-                }
-
-                useNewIndex?.Invoke();
-
-                Tell(session, $"Now using the new {type} dat, iteration {dat.Iteration}. The old one is {backup}");
-
-                if (type == DatDatabaseType.Portal)
-                {
-                    GfxObjCache.Clear();
-                    MotionTable.WalkSpeed.Clear();
-                    MotionTable.RunSpeed.Clear();
-                    MotionTable.TurnSpeed.Clear();
-                    Pet.PetRadiusCache = new Dictionary<uint, float>();
-                    Tell(session, "Things already standing in the world keep their old model until @reload-landblock.");
-                }
-                else
-                {
-                    AdjustCell.AdjustCells.Clear();
-                    var unloaded = UnloadIdleLandblocks();
-                    Tell(session, $"{unloaded} empty landblocks were unloaded. A landblock with players in it keeps its old ground until everyone has left it.");
-                }
-            }
-            finally
-            {
-                datReloadRunning = 0;
-            }
         }
     }
 }

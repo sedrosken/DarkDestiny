@@ -1,0 +1,747 @@
+{
+  "Name": "Diforsa Leggings",
+  "ClothingBaseEffects": {
+    "0x2001A18": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x01004A51",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x01004A52",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01004A4C",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01004A4D",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A10": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001970": {
+      "CloObjectEffects": []
+    },
+    "0x2000001": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A1A": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A12": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x01004A51",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x01004A52",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01004A4C",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01004A4D",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001322": {
+      "CloObjectEffects": []
+    },
+    "0x2001A0C": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A14": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x200196D": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A0E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x2001A16": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x200196E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x200004E": {
+      "CloObjectEffects": [
+        {
+          "Index": "0x00000005",
+          "ModelId": "0x0100396E",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000001",
+          "ModelId": "0x0100396F",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000006",
+          "ModelId": "0x01003970",
+          "CloTextureEffects": []
+        },
+        {
+          "Index": "0x00000002",
+          "ModelId": "0x01003971",
+          "CloTextureEffects": []
+        }
+      ]
+    },
+    "0x200196F": {
+      "CloObjectEffects": []
+    }
+  },
+  "ClothingSubPalEffects": {
+    "2": {
+      "Icon": "0x060058E9",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000936"
+        }
+      ]
+    },
+    "39": {
+      "Icon": "0x060058E7",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000934"
+        }
+      ]
+    },
+    "8": {
+      "Icon": "0x060058EC",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000939"
+        }
+      ]
+    },
+    "13": {
+      "Icon": "0x060058ED",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093A"
+        }
+      ]
+    },
+    "14": {
+      "Icon": "0x060058EE",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093B"
+        }
+      ]
+    },
+    "19": {
+      "Icon": "0x060058EA",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000937"
+        }
+      ]
+    },
+    "84": {
+      "Icon": "0x060058F0",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093D"
+        }
+      ]
+    },
+    "20": {
+      "Icon": "0x060058EF",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093C"
+        }
+      ]
+    },
+    "85": {
+      "Icon": "0x060058F1",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093E"
+        }
+      ]
+    },
+    "21": {
+      "Icon": "0x060058EB",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000938"
+        }
+      ]
+    },
+    "86": {
+      "Icon": "0x060058F2",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00093F"
+        }
+      ]
+    },
+    "22": {
+      "Icon": "0x060058E8",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000935"
+        }
+      ]
+    },
+    "87": {
+      "Icon": "0x060058F3",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000940"
+        }
+      ]
+    },
+    "88": {
+      "Icon": "0x060058F4",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000941"
+        }
+      ]
+    },
+    "89": {
+      "Icon": "0x060058F5",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000942"
+        }
+      ]
+    },
+    "90": {
+      "Icon": "0x060058F6",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000943"
+        }
+      ]
+    },
+    "91": {
+      "Icon": "0x060058F7",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000944"
+        }
+      ]
+    },
+    "92": {
+      "Icon": "0x060058F8",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000945"
+        }
+      ]
+    },
+    "93": {
+      "Icon": "0x060058F9",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F000946"
+        }
+      ]
+    },
+    "1001": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C0"
+        }
+      ]
+    },
+    "1002": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C1"
+        }
+      ]
+    },
+    "1003": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C2"
+        }
+      ]
+    },
+    "1004": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C3"
+        }
+      ]
+    },
+    "1005": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C4"
+        }
+      ]
+    },
+    "1006": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C5"
+        }
+      ]
+    },
+    "1007": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C6"
+        }
+      ]
+    },
+    "1008": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C7"
+        }
+      ]
+    },
+    "1009": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C8"
+        }
+      ]
+    },
+    "1010": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0C9"
+        }
+      ]
+    },
+    "1011": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0CA"
+        }
+      ]
+    },
+    "1012": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0CB"
+        }
+      ]
+    },
+    "1013": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0CC"
+        }
+      ]
+    },
+    "1014": {
+      "Icon": "0x00000000",
+      "CloSubPalettes": [
+        {
+          "Ranges": [
+            {
+              "Offset": "0x00000440",
+              "NumColors": "0x000000C0"
+            }
+          ],
+          "PaletteSet": "0x0F00D0CD"
+        }
+      ]
+    }
+  },
+  "Id": "0x100005C0"
+}

@@ -1,0 +1,29 @@
+{
+  "clothingBaseEffects": {
+    "0x2001C01": {
+      "cloObjectEffects": [
+        {
+          "index": 0,
+          "modelId": "0x1004D7C",
+          "cloTextureEffects": [
+            {
+              "OldTexture": "0x05003313",
+              "NewTexture": "0x0500FF6A"
+            },
+            {
+              "OldTexture": "0x05003305",
+              "NewTexture": "0x050032a7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "clothingSubPalEffects": {
+    "39": {
+      "icon": 0,
+      "cloSubPalettes": []
+    }
+  },
+  "id": "0x10011351"
+}

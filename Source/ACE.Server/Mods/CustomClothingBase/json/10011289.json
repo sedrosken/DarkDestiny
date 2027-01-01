@@ -8,11 +8,11 @@
           "CloTextureEffects": [
             {
               "OldTexture": "0x050003DE",
-              "NewTexture": "0x0500FF66"
+              "NewTexture": "0x0500FF68"
             },
             {
               "OldTexture": "0x050003D6",
-              "NewTexture": "0x0500FF67"
+              "NewTexture": "0x0500FF69"
             }
           ]
         }
@@ -26,11 +26,11 @@
           "CloTextureEffects": [
             {
               "OldTexture": "0x050003DE",
-              "NewTexture": "0x0500FF66"
+              "NewTexture": "0x0500FF68"
             },
             {
               "OldTexture": "0x050003D6",
-              "NewTexture": "0x0500FF67"
+              "NewTexture": "0x0500FF69"
             }
           ]
         }
