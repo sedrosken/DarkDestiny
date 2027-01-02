@@ -1,4 +1,5 @@
 using ACE.Common;
+using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
@@ -279,63 +280,58 @@ namespace ACE.Server.WorldObjects
 
         public void EquipItemFromSet(WorldObject item)
         {
-            if (!item.HasItemSet) return;
-
-            var setItems = EquippedObjects.Values.Where(i => i.HasItemSet && i.EquipmentSetId == item.EquipmentSetId).ToList();
-
-            var spells = GetSpellSet(setItems);
-
-            // get the spells from before / without this item
-            setItems.Remove(item);
-            var prevSpells = GetSpellSet(setItems);
-
-            EquipDequipItemFromSet(item, spells, prevSpells);
-        }
-
-        public void EquipDequipItemFromSet(WorldObject item, List<Spell> spells, List<Spell> prevSpells, WorldObject surrogateItem = null)
-        {
-            // compare these 2 spell sets -
-            // see which spells are being added, and which are being removed
-            var addSpells = spells.Except(prevSpells);
-            var removeSpells = prevSpells.Except(spells);
-
-            // set spells are not affected by mana
-            // if it's equipped, it's active.
-
-            foreach (var spell in removeSpells)
-                EnchantmentManager.Dispel(EnchantmentManager.GetEnchantment(spell.Id, item.EquipmentSetId.Value));
-
-            var addItem = surrogateItem ?? item;
-
-            foreach (var spell in addSpells)
-                CreateItemSpell(addItem, spell.Id);
+            RefreshItemSet(item);
         }
 
         public void DequipItemFromSet(WorldObject item)
         {
+            RefreshItemSet(item);
+        }
+
+        /// <summary>
+        /// Makes the active spells of this item's equipment set match the pieces that are equipped right now.
+        ///
+        /// This works from what is actually in the enchantment registry, instead of comparing the pieces before and after.
+        /// Set spells are applied a moment after an item is equipped: with two items equipped in quick succession, both used to see
+        /// the final number of pieces, and each cast the new set spell. Only one of the copies was dispelled later on,
+        /// and the other stayed active even with the entire set taken off.
+        /// </summary>
+        public void RefreshItemSet(WorldObject item)
+        {
             if (!item.HasItemSet) return;
 
             var setItems = EquippedObjects.Values.Where(i => i.HasItemSet && i.EquipmentSetId == item.EquipmentSetId).ToList();
 
-            // for better bookkeeping, and to avoid a rarish error with AuditItemSpells detecting -1 duration item enchantments where
-            // the CasterGuid is no longer in the player's possession
-            var surrogateItem = setItems.LastOrDefault();
-
+            // set spells are not affected by mana
+            // if it's equipped, it's active.
             var spells = GetSpellSet(setItems);
 
-            // get the spells from before / with this item
-            setItems.Add(item);
-            var prevSpells = GetSpellSet(setItems);
+            var active = Biota.PropertiesEnchantmentRegistry.Clone(BiotaDatabaseLock)?
+                .Where(i => i.HasSpellSetId && i.SpellSetId == item.EquipmentSetId)
+                .OrderByDescending(i => EquippedObjects.ContainsKey(new ObjectGuid(i.CasterObjectId))) // if there are copies, keep one from an equipped item
+                .ToList() ?? new List<PropertiesEnchantmentRegistry>();
 
-            if (surrogateItem == null)
+            var wanted = spells.Select(i => i.Id).ToHashSet();
+            var present = new HashSet<uint>();
+
+            foreach (var enchantment in active)
             {
-                var addSpells = spells.Except(prevSpells);
+                var spellId = (uint)enchantment.SpellId;
 
-                if (addSpells.Count() != 0)
-                    log.Error($"{Name}.DequipItemFromSet({item.Name}) -- last item in set dequipped, but addSpells still contains {string.Join(", ", addSpells.Select(i => i.Name))} -- this shouldn't happen!");
+                // no longer earned, or a second copy
+                if (!wanted.Contains(spellId) || !present.Add(spellId))
+                    EnchantmentManager.Dispel(enchantment);
             }
 
-            EquipDequipItemFromSet(item, spells, prevSpells, surrogateItem);
+            // for better bookkeeping, and to avoid a rarish error with AuditItemSpells detecting -1 duration item enchantments where
+            // the CasterGuid is no longer in the player's possession, these are cast by an item that is still equipped
+            var caster = setItems.Contains(item) ? item : setItems.LastOrDefault();
+
+            foreach (var spell in spells)
+            {
+                if (present.Add(spell.Id))
+                    CreateItemSpell(caster, spell.Id);
+            }
         }
 
         /// <summary>
